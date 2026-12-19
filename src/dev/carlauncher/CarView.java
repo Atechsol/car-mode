@@ -1151,6 +1151,15 @@ public class CarView extends View {
         volShow = 1.6f;
     }
 
+    /** Small controls first, big cards last: in the split panel the buttons sit inside the music card. */
+    private int hitTest(float x, float y) {
+        for (int i = 0; i < NT; i++)
+            if (i != T_DEST && i != T_MAPS && i != T_MUSIC && hit[i].contains(x, y)) return i;
+        if (hit[T_MAPS].contains(x, y)) return T_MAPS;
+        if (hit[T_MUSIC].contains(x, y)) return T_MUSIC;
+        return -1;
+    }
+
     @Override
     public boolean onTouchEvent(MotionEvent e) {
         float x = e.getX(), y = e.getY();
@@ -1160,7 +1169,7 @@ public class CarView extends View {
                 down = -1;
                 longFired = false;
                 if (!navShown() && hit[T_DEST].contains(x, y)) down = T_DEST;
-                else for (int i = 0; i < NT; i++) if (i != T_DEST && hit[i].contains(x, y)) { down = i; break; }
+                else down = hitTest(x, y);
                 if (down == T_VDN || down == T_VUP) {          // act on touch-down, then repeat while held
                     stepVol(down == T_VUP ? 1 : -1);
                     handler.postDelayed(volRepeat, 420);
