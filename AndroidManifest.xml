@@ -32,6 +32,12 @@
             </intent-filter>
         </activity>
 
+        <activity
+            android:name=".SettingsActivity"
+            android:exported="false"
+            android:label="Car Launcher settings"
+            android:theme="@android:style/Theme.DeviceDefault.NoActionBar" />
+
         <!-- One-tap split view: presses the system "split screen" action. No screen content access. -->
         <service
             android:name=".SplitService"
