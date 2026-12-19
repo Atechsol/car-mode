@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Car Mode: a free, ad-free car launcher for any old Android phone</title>
+<meta name="description" content="Turn an old Android phone into a CarPlay-style dash display with Maps and YouTube Music. Free, open source, no ads, no tracking.">
+<style>
+:root{
+  --bg1:#d6e0ea;--bg2:#f9fbfd;--ink:#16202b;--dim:#5e6b7a;--accent:#2fbf71;--blue:#4a9bff;
+  --glass:rgba(255,255,255,.62);--glass2:rgba(255,255,255,.38);--line:rgba(255,255,255,.85);--shadow:0 18px 50px rgba(40,60,90,.16);
+  --pine:#c3d0dc;--pine2:#a5b6c6;
+}
+[data-theme=dark]{
+  --bg1:#050b16;--bg2:#30415c;--ink:#f2f5f8;--dim:#9aa8b8;
+  --glass:rgba(255,255,255,.10);--glass2:rgba(255,255,255,.06);--line:rgba(255,255,255,.22);--shadow:0 18px 50px rgba(0,0,0,.45);
+  --pine:#22344f;--pine2:#111e32;
+}
+*{box-sizing:border-box;margin:0}
+html{scroll-behavior:smooth}
+body{font:17px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var(--ink);
+  background:linear-gradient(180deg,var(--bg1),var(--bg2));background-attachment:fixed;min-height:100vh;overflow-x:hidden}
+.pines{position:fixed;inset:auto 0 0 0;height:34vh;pointer-events:none;z-index:0;opacity:.9}
+.pines svg{width:100%;height:100%}
+main,header,footer{position:relative;z-index:1}
+.wrap{max-width:1040px;margin:0 auto;padding:0 22px}
+a{color:var(--blue)}
+.glass{background:linear-gradient(180deg,var(--glass),var(--glass2));border:1px solid var(--line);border-radius:28px;
+  box-shadow:var(--shadow);backdrop-filter:blur(18px) saturate(1.3);-webkit-backdrop-filter:blur(18px) saturate(1.3)}
+nav{display:flex;align-items:center;justify-content:space-between;padding:20px 0}
+.brand{font-weight:800;font-size:20px;letter-spacing:-.3px;color:var(--ink);text-decoration:none;display:flex;align-items:center;gap:10px}
+.brand i{width:30px;height:30px;border-radius:9px;background:linear-gradient(145deg,#6fe3a3,#1f9d5c);box-shadow:inset 0 2px 3px rgba(255,255,255,.6),0 4px 10px rgba(31,157,92,.4);display:inline-block}
+.toggle{width:78px;height:40px;border-radius:20px;border:1px solid var(--line);background:var(--glass);cursor:pointer;position:relative;box-shadow:var(--shadow)}
+.toggle b{position:absolute;top:4px;left:4px;width:30px;height:30px;border-radius:50%;background:#fff;display:grid;place-items:center;transition:transform .45s cubic-bezier(.3,1.3,.5,1),background .3s;font-size:16px}
+[data-theme=dark] .toggle b{transform:translateX(38px);background:#28324a}
+.hero{padding:54px 0 28px;text-align:center}
+.pill{display:inline-block;padding:6px 16px;border-radius:30px;font-size:14px;font-weight:600;color:var(--dim)}
+h1{font-size:clamp(38px,6.4vw,68px);line-height:1.04;letter-spacing:-1.6px;margin:20px auto 18px;max-width:820px}
+h1 span{background:linear-gradient(90deg,#2fbf71,#4a9bff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.lead{font-size:20px;color:var(--dim);max-width:640px;margin:0 auto 30px}
+.cta{display:flex;gap:14px;justify-content:center;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;gap:10px;padding:15px 28px;border-radius:40px;font-weight:700;font-size:17px;text-decoration:none;transition:transform .15s}
+.btn:hover{transform:translateY(-2px)}
+.btn.main{background:linear-gradient(180deg,#3fd584,#27a85f);color:#fff;box-shadow:0 10px 26px rgba(39,168,95,.45),inset 0 1px 1px rgba(255,255,255,.5)}
+.btn.ghost{color:var(--ink);background:var(--glass);border:1px solid var(--line)}
+.small{font-size:14px;color:var(--dim);margin-top:16px}
+.shot{margin:42px auto 10px;padding:12px;max-width:940px}
+.shot img{width:100%;display:block;border-radius:18px}
+section{padding:54px 0}
+h2{font-size:clamp(28px,4vw,40px);letter-spacing:-.8px;margin-bottom:12px}
+.sub{color:var(--dim);max-width:680px;margin-bottom:28px}
+.grid{display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(250px,1fr))}
+.card{padding:26px}
+.card h3{font-size:19px;margin-bottom:6px}
+.card p{color:var(--dim);font-size:16px}
+.ico{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;font-size:22px;margin-bottom:14px;background:linear-gradient(145deg,rgba(255,255,255,.8),rgba(255,255,255,.25));box-shadow:inset 0 1px 2px #fff,0 6px 14px rgba(0,0,0,.12)}
+[data-theme=dark] .ico{background:linear-gradient(145deg,rgba(255,255,255,.22),rgba(255,255,255,.06));box-shadow:inset 0 1px 1px rgba(255,255,255,.3),0 6px 14px rgba(0,0,0,.4)}
+.themes{display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+.themes figure{padding:12px}
+.themes img{width:100%;border-radius:16px;display:block}
+.themes figcaption{padding:12px 8px 4px;color:var(--dim);font-size:15px}
+.themes .l{display:block}.themes .d{display:none}
+[data-theme=dark] .themes .l{display:none}[data-theme=dark] .themes .d{display:block}
+.steps{counter-reset:s;display:grid;gap:16px}
+.step{padding:22px 26px 22px 84px;position:relative}
+.step:before{counter-increment:s;content:counter(s);position:absolute;left:24px;top:20px;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:20px;color:#fff;background:linear-gradient(145deg,#4a9bff,#2f6fd0);box-shadow:0 6px 14px rgba(47,111,208,.45),inset 0 1px 2px rgba(255,255,255,.5)}
+.step h3{font-size:19px;margin-bottom:4px}.step p{color:var(--dim);font-size:16px}
+code{font:14px ui-monospace,SFMono-Regular,Menlo,monospace;background:rgba(127,127,127,.18);padding:2px 7px;border-radius:7px;word-break:break-all}
+details{padding:18px 24px;margin-bottom:12px;cursor:pointer}
+summary{font-weight:700;font-size:18px;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary:after{content:"+";float:right;color:var(--dim);font-size:22px;line-height:1}
+details[open] summary:after{content:"\2212"}
+details p{color:var(--dim);margin-top:10px;font-size:16px}
+.note{padding:20px 26px;margin-top:22px;border-left:5px solid #f2a100;font-size:16px;color:var(--dim)}
+.note b{color:var(--ink)}
+footer{margin-top:40px;padding:0 0 46px}
+.foot{padding:34px;text-align:center}
+.foot .by{font-size:20px;font-weight:800}
+.foot p{color:var(--dim);font-size:15px;margin-top:8px}
+.foot .links{display:flex;gap:20px;justify-content:center;flex-wrap:wrap;margin-top:16px}
+.foot a{font-weight:600;text-decoration:none}
+.sweep{position:fixed;inset:0;z-index:99;pointer-events:none;transform:translateY(100%)}
+@media(max-width:640px){.step{padding:20px 20px 20px 74px}.hero{padding-top:30px}.lead{font-size:18px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<div class="pines" aria-hidden="true"><svg viewBox="0 0 1000 300" preserveAspectRatio="none" id="pinesvg"></svg></div>
+
+<header class="wrap">
+  <nav>
+    <a class="brand" href="#top"><i></i>Car Mode</a>
+    <button class="toggle" id="toggle" aria-label="Switch light and dark theme"><b id="knob">&#9728;&#65039;</b></button>
+  </nav>
+</header>
+
+<main id="top">
+  <div class="wrap hero">
+    <span class="pill glass">Free &middot; Open source &middot; No ads &middot; No tracking</span>
+    <h1>Your old phone, as a <span>car dashboard</span>.</h1>
+    <p class="lead">Car Mode turns any Android phone into a CarPlay-style display with Google Maps and YouTube Music, for cars that only have an AUX jack and no screen.</p>
+    <div class="cta">
+      <a class="btn main" href="https://github.com/Atechsol/car-mode/releases/latest/download/CarMode.apk">&#11015;&#65039; Download the APK</a>
+      <a class="btn ghost" href="#install">How to install</a>
+      <a class="btn ghost" href="https://github.com/Atechsol/car-mode">View on GitHub</a>
+    </div>
+    <p class="small">Android 9 or newer &middot; about 1.3 MB &middot; MIT licence</p>
+    <div class="glass shot"><img class="l" src="img/forest-light.jpg" alt="Car Mode home screen, light theme: Maps card, YT Music card, clock and driving E30"><img class="d" style="display:none" src="img/forest-dark.jpg" alt="Car Mode home screen, dark theme"></div>
+  </div>
+
+  <section class="wrap" id="problem">
+    <h2>The problem</h2>
+    <p class="sub">Many cars on the road have no touchscreen, no CarPlay and no Android Auto. A phone in a cradle fixes that, but the usual tools get in the way.</p>
+    <div class="grid">
+      <div class="glass card"><div class="ico">&#128683;</div><h3>Launchers full of ads</h3><p>The free car launchers on the Play Store show ads on the screen you are trying to drive by.</p></div>
+      <div class="glass card"><div class="ico">&#128241;</div><h3>Tiny buttons</h3><p>A normal phone home screen is built for fingers at arm's length, not for a quick tap while the road is moving.</p></div>
+      <div class="glass card"><div class="ico">&#128267;</div><h3>Bloat that burns battery</h3><p>Heavy launchers keep the CPU busy, so the phone runs warm on the dash.</p></div>
+    </div>
+  </section>
+
+  <section class="wrap" id="what">
+    <h2>What Car Mode is</h2>
+    <p class="sub">A small launcher, about 1.3 MB, written in plain Java with no libraries. It draws one landscape screen with big glass tiles for the things you actually use in the car.</p>
+    <div class="grid">
+      <div class="glass card"><div class="ico">&#128506;&#65039;</div><h3>Where to? and turn arrows</h3><p>Type a place, or tap Home or Work, and navigation starts in Google Maps. While Maps navigates, the next turn and distance appear on the home card.</p></div>
+      <div class="glass card"><div class="ico">&#127925;</div><h3>Music controls that are easy to hit</h3><p>Big previous, play and next buttons, plus separate volume down and up buttons. No knobs to turn while driving.</p></div>
+      <div class="glass card"><div class="ico">&#127763;</div><h3>Light and dark, automatically</h3><p>Switches at sunrise and sunset using the weather feed, with a sweep animation. Tap the sun or moon to choose yourself.</p></div>
+      <div class="glass card"><div class="ico">&#127956;&#65039;</div><h3>A moving scene</h3><p>Pick a snowy forest with a Porsche, a pixel-art forest with an E30, or your own landscape photo. The wheels turn and the road scrolls.</p></div>
+      <div class="glass card"><div class="ico">&#127899;&#65039;</div><h3>Split view</h3><p>One tap puts Maps next to a CarPlay-style music panel, with the song's cover art softly blurred behind it.</p></div>
+      <div class="glass card"><div class="ico">&#128274;</div><h3>Private by design</h3><p>No account, no analytics, no ads. The only network call is a public weather request that sends your location, rounded to about 1 km, to Open-Meteo.</p></div>
+    </div>
+  </section>
+
+  <section class="wrap" id="themes">
+    <h2>Looks</h2>
+    <p class="sub">Both scenes have a light and a dark version. Flip the switch at the top of this page to see the dark ones.</p>
+    <div class="themes">
+      <figure class="glass"><img class="l" src="img/snow-light.jpg" alt="Snow drive, light"><img class="d" src="img/snow-dark.jpg" alt="Snow drive, dark"><figcaption><b>Snow drive.</b> A Porsche through a snowy pine forest.</figcaption></figure>
+      <figure class="glass"><img class="l" src="img/forest-light.jpg" alt="Forest drive, light"><img class="d" src="img/forest-dark.jpg" alt="Forest drive, dark"><figcaption><b>Forest drive.</b> A white E30 on a pixel-art road.</figcaption></figure>
+      <figure class="glass"><img class="l" src="img/settings-light.jpg" alt="Settings, light"><img class="d" src="img/settings-dark.jpg" alt="Settings, dark"><figcaption><b>Car Launcher settings.</b> Backgrounds, split view, Home and Work.</figcaption></figure>
+    </div>
+  </section>
+
+  <section class="wrap" id="install">
+    <h2>Install it in 5 steps</h2>
+    <p class="sub">Car Mode is not on the Play Store, so you install the file yourself. It takes about two minutes.</p>
+    <div class="steps">
+      <div class="glass step"><h3>Download the APK on your phone</h3><p>Open this page on the phone and tap <b>Download the APK</b>, or go to the <a href="https://github.com/Atechsol/car-mode/releases/latest">latest release</a>. The file is <code>CarMode.apk</code>.</p></div>
+      <div class="glass step"><h3>Allow your browser to install apps</h3><p>When Android asks, tap <b>Settings</b> and switch on <b>Allow from this source</b> for the browser you used. You can switch it off again afterwards.</p></div>
+      <div class="glass step"><h3>Open the file and tap Install</h3><p>If Play Protect warns you that the app is unrecognised, that is because it isn't from the Play Store. You can read the full source on GitHub. Tap <b>Install anyway</b>.</p></div>
+      <div class="glass step"><h3>Give it the two permissions it needs</h3><p>Open Car Mode, tap the gear, then under <b>Set up</b> switch on <b>Now playing access</b> (for the song and turn arrows) and <b>One-tap split view</b> (Accessibility, so it can press Android's split-screen button). Both are optional, and Car Mode works without them.</p></div>
+      <div class="glass step"><h3>Make it start when you plug in</h3><p>On Samsung phones, use <b>Modes and Routines</b>: <i>if</i> the charger is connected, <i>then</i> open Car Mode. Other phones can use Tasker or any automation app. Install YouTube Music and Google Maps from the Play Store if they are missing.</p></div>
+    </div>
+    <div class="glass note"><b>Check the download.</b> v1.0.0 has the SHA-256 <code>eac3296b00bf18d4399f426f816718e1d1cf533e748f1adf4eb7f0d7e8a12e1a</code>. On a Mac or Linux, run <code>shasum -a 256 CarMode.apk</code>. Future releases list their own checksum on the release page.</div>
+  </section>
+
+  <section class="wrap" id="faq">
+    <h2>Questions</h2>
+    <details class="glass"><summary>Why does it ask for Accessibility?</summary><p>Android does not let an app put itself into split screen. The Accessibility service does one thing: it presses the system's own split-screen button when you tap the Maps card. It does not read your screen or type anything. The source is in <code>SplitService.java</code>, about 50 lines.</p></details>
+    <details class="glass"><summary>Why does it ask for notification access?</summary><p>That is how any app reads what is playing in YouTube Music, and it is also how Car Mode sees Google Maps' navigation notification for the turn arrows. Nothing is stored or sent anywhere.</p></details>
+    <details class="glass"><summary>Do the turn arrows work with every Maps version?</summary><p>They are read from Maps' own notification text, which Google can change, so treat them as a best-effort extra. Maps itself always has the full directions next to it in split view.</p></details>
+    <details class="glass"><summary>Will it drain the battery?</summary><p>The screen is the big cost, as with any dash display. The app itself draws at 30 frames per second when idle and 15 when unplugged and low, and the dark theme is easier on AMOLED screens. Keep the phone charging in the car.</p></details>
+    <details class="glass"><summary>Can I use my own wallpaper?</summary><p>Yes. In settings, choose <b>My photo</b> and pick a landscape picture. Portrait photos work but get cropped.</p></details>
+    <details class="glass"><summary>Is it safe to use while driving?</summary><p>Please set your destination before you set off, and keep your eyes on the road. The big buttons are there to cut down on looking at the screen, not to encourage it.</p></details>
+  </section>
+</main>
+
+<footer class="wrap">
+  <div class="glass foot">
+    <div class="by">built by @buildingaleem</div>
+    <p>Car Mode is free and open source under the MIT licence. The car pictures in the app are not covered by it.</p>
+    <div class="links">
+      <a href="https://github.com/Atechsol/car-mode">GitHub</a>
+      <a href="https://github.com/Atechsol/car-mode/releases/latest">Releases</a>
+      <a href="https://github.com/Atechsol/car-mode/issues">Report a problem</a>
+      <a href="https://github.com/Atechsol/car-mode/blob/main/LICENSE">Licence</a>
+    </div>
+    <p>Not affiliated with Google, Apple or Samsung. Google Maps, YouTube Music, CarPlay and Android Auto are trademarks of their owners.</p>
+  </div>
+</footer>
+
+<div class="sweep" id="sweep"></div>
+<script>
+(function(){
+  var root=document.documentElement,knob=document.getElementById('knob'),sweep=document.getElementById('sweep'),busy=false;
+  var COL={light:'linear-gradient(180deg,#d6e0ea,#f9fbfd)',dark:'linear-gradient(180deg,#050b16,#30415c)'};
+  function set(t){root.setAttribute('data-theme',t);knob.innerHTML=t==='dark'?'&#127769;':'&#9728;&#65039;';
+    document.querySelectorAll('.shot img.l').forEach(function(e){e.style.display=t==='dark'?'none':'block'});
+    document.querySelectorAll('.shot img.d').forEach(function(e){e.style.display=t==='dark'?'block':'none'});
+    drawPines();try{localStorage.setItem('cm-theme',t)}catch(e){}}
+  function drawPines(){var s='';var dark=root.getAttribute('data-theme')==='dark';
+    function row(n,h,c,seed){for(var i=0;i<n;i++){var cx=(i+.5+.25*(((i*7+seed*3)%5)-2)/2)*1000/n,th=h*(.8+.3*(((i*5+seed)%4)/3)),tw=th*.34;
+      for(var k=0;k<4;k++){var top=300-th+k*th*.2,bot=top+th*.38,half=tw*(.45+.2*k);s+='<path fill="'+c+'" d="M'+cx+' '+top+'L'+(cx+half)+' '+bot+'L'+(cx-half)+' '+bot+'Z"/>'}
+      s+='<rect fill="'+c+'" x="'+(cx-tw*.06)+'" y="'+(300-th*.14)+'" width="'+tw*.12+'" height="'+th*.14+'"/>'}}
+    row(7,190,dark?'#22344f':'#c3d0dc',1);row(5,130,dark?'#111e32':'#a5b6c6',2);
+    document.getElementById('pinesvg').innerHTML=s}
+  var saved=null;try{saved=localStorage.getItem('cm-theme')}catch(e){}
+  var h=new Date().getHours(),auto=(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches)||h>=19||h<6?'dark':'light';
+  set(saved||auto);
+  document.getElementById('toggle').addEventListener('click',function(){
+    if(busy)return;busy=true;var next=root.getAttribute('data-theme')==='dark'?'light':'dark';
+    if(matchMedia('(prefers-reduced-motion: reduce)').matches){set(next);busy=false;return}
+    sweep.style.transition='none';sweep.style.transform='translateY(100%)';sweep.style.background=COL[next];sweep.getBoundingClientRect();
+    sweep.style.transition='transform .55s cubic-bezier(.65,0,.35,1)';sweep.style.transform='translateY(0)';
+    setTimeout(function(){set(next);sweep.style.transition='transform .55s cubic-bezier(.65,0,.35,1)';sweep.style.transform='translateY(-100%)';
+      setTimeout(function(){busy=false},560)},560)});
+})();
+</script>
+</body>
+</html>
