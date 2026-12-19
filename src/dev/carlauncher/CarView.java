@@ -43,13 +43,14 @@ public class CarView extends View {
         void openNotificationAccess();
         void openMapsSearch(String query);
         void startDriveLayout();
+        void askDestination();
     }
 
     public static final String MAPS = "com.google.android.apps.maps";
     public static final String MUSIC = "com.google.android.apps.youtube.music";
 
     private static final int T_MAPS = 0, T_MUSIC = 1, T_PHONE = 2, T_SET = 3, T_PREV = 4, T_PLAY = 5,
-            T_NEXT = 6, T_VDN = 7, T_TOGGLE = 8, T_WALL = 9, T_VUP = 10, T_SC0 = 11, NT = 15;
+            T_NEXT = 6, T_VDN = 7, T_TOGGLE = 8, T_WALL = 9, T_VUP = 10, T_SC0 = 11, T_DEST = 15, NT = 16;
     private static final float FROST = 0.085f;
     private static final int GREEN = 0xFF4FEA7B;
 
@@ -88,6 +89,9 @@ public class CarView extends View {
     static final int BG_SNOW = 0, BG_FOREST = 1, BG_PHOTO = 2, SPLIT_ART = 0, SPLIT_STATIC = 1;
     private int bgMode = BG_SNOW, splitMode = SPLIT_ART;
     private Bitmap splitStatic, artBlur;
+    private NavInfo nav;
+    private final RectF destR = new RectF();
+    private final Paint pArrow = new Paint(Paint.ANTI_ALIAS_FLAG);
     private Bitmap icMaps, icMusic, icPhone, icSettings;
 
     // animation
@@ -189,6 +193,9 @@ public class CarView extends View {
 
     public void setVolume01(float v) { vol = v; }
 
+    /** Latest navigation step from Google Maps, or null when not navigating. */
+    public void setNav(NavInfo n) { nav = n; }
+
     public void setWallpaper(Bitmap b) { wallpaper = b; frostDirty = true; }
 
     /** Which full-screen background, which split-view background, and the static split image. */
@@ -273,8 +280,19 @@ public class CarView extends View {
     private void layout() {
         if (W == 0) return;
         panel = (W / getResources().getDisplayMetrics().density) < 640f;
-        for (RectF r : new RectF[]{chargeR, wallR, mapsR, phoneR, setR}) r.setEmpty();
-        float L = insL + (panel ? 14 : 24) * s, R = W - insR - (panel ? 14 : 24) * s, T = insT + (panel ? 12 : 16) * s;
+        for (RectF r : new RectF[]{chargeR, wallR, mapsR, phoneR, setR, destR}) r.setEmpty();
+        // In split view the window can be taller than what is really visible (and sit under the status bar):
+        // lay the panel out inside the visible part only.
+        float hEff = H, topPad = 0;
+        if (panel && isAttachedToWindow()) {
+            android.graphics.Rect vr = new android.graphics.Rect();
+            getWindowVisibleDisplayFrame(vr);
+            int[] loc = new int[2];
+            getLocationOnScreen(loc);
+            hEff = Math.max(H * 0.5f, Math.min(H, vr.bottom - loc[1]));
+            topPad = Math.max(0, vr.top - loc[1]);
+        }
+        float L = insL + (panel ? 14 : 24) * s, R = W - insR - (panel ? 14 : 24) * s, T = insT + topPad + (panel ? 12 : 16) * s;
         float cy = T + 38 * s;
         float cyC;
         float centerX = (L + R) / 2f;
@@ -284,7 +302,7 @@ public class CarView extends View {
             statusR.set(L, T, toggleR.left - 8 * s, T + 48 * s);
             clockR.setEmpty();
             scR.set(L, T + 56 * s, R, T + 144 * s);
-            musicR.set(L, T + 152 * s, R, H - insB - 10 * s);
+            musicR.set(L, T + 152 * s, R, hEff - insB - 10 * s);
             carBottom = H * 0.8f; carW = 0; carCx = centerX;
             horizon = H * 0.62f;
             cyC = musicR.bottom - 12 * s - 27 * s;
@@ -303,6 +321,7 @@ public class CarView extends View {
             float carH = carW * scene.carAspect();
             horizon = carBottom - carH * 0.30f;
             cyC = carBottom + (H - insB - 14 * s - carBottom) / 2f + 2 * s;
+            destR.set(mapsR.left + 22 * s, mapsR.bottom - 12 * s - 20 * s - 42 * s, mapsR.right - 22 * s, mapsR.bottom - 12 * s - 20 * s);
             phoneR.set(L, cyC - 32 * s, L + 64 * s, cyC + 32 * s);
             setR.set(R - 64 * s, cyC - 32 * s, R, cyC + 32 * s);
         }
@@ -317,7 +336,7 @@ public class CarView extends View {
         vupCx = nextCx + (skipRad + volRad + gap);
 
         for (int i = 0; i < NT; i++) hit[i].setEmpty();
-        hit[T_MAPS].set(mapsR); hit[T_MUSIC].set(musicR); hit[T_PHONE].set(phoneR); hit[T_SET].set(setR);
+        hit[T_MAPS].set(mapsR); hit[T_MUSIC].set(musicR); hit[T_PHONE].set(phoneR); hit[T_SET].set(setR); hit[T_DEST].set(destR);
         hit[T_PREV].set(prevCx - skipRad, cyC - skipRad, prevCx + skipRad, cyC + skipRad);
         hit[T_PLAY].set(playCx - playRad, cyC - playRad, playCx + playRad, cyC + playRad);
         hit[T_NEXT].set(nextCx - skipRad, cyC - skipRad, nextCx + skipRad, cyC + skipRad);
@@ -717,9 +736,12 @@ public class CarView extends View {
         t2.set(r.left + 14 * s, r.top + 14 * s, r.left + 78 * s, r.top + 78 * s);
         icon3d(c, new RectF(t2), icMaps, 0xFF4285F4, T_MAPS);
         text(c, "Maps", r.left + 90 * s, r.top + 44 * s, 23 * s, ink(), BOLD, Paint.Align.LEFT);
-        text(c, "Split view", r.left + 90 * s, r.top + 63 * s, 12.5f * s, dim(), MED, Paint.Align.LEFT);
-        // decorative live-style map
+        boolean navOn = navShown();
+        text(c, fit(navOn && nav.trip != null && !nav.trip.isEmpty() ? nav.trip : (navOn ? "Navigating" : "Split view"), 12.5f * s, MED, r.right - r.left - 100 * s),
+                r.left + 90 * s, r.top + 63 * s, 12.5f * s, navOn ? 0xFF4A9BFF : dim(), MED, Paint.Align.LEFT);
         RectF m = new RectF(r.left + 12 * s, r.top + 92 * s, r.right - 12 * s, r.bottom - 12 * s);
+        if (navOn) { drawNav(c, m); return; }
+        // decorative live-style map
         pFill.setColor(dark ? 0x66101A28 : 0x55FFFFFF);
         c.drawRoundRect(m, 16 * s, 16 * s, pFill);
         float w = m.width(), h = m.height();
@@ -752,6 +774,84 @@ public class CarView extends View {
         c.drawCircle(pos[0], pos[1], 5 * s, pFill);
         pFill.setColor(0xFF4A9BFF);
         c.drawCircle(pos[0], pos[1], 3.2f * s, pFill);
+        // "Where to?" pill on top of the map
+        RectF pill = destR;
+        pFill.setColor(dark ? 0xE61E2A3A : 0xF2FFFFFF);
+        c.drawRoundRect(pill, pill.height() / 2f, pill.height() / 2f, pFill);
+        float ik = 0.94f + 0.06f * (1f - press[T_DEST]);
+        pStroke.setColor(0xFF4A9BFF);
+        pStroke.setStrokeWidth(2.6f * s);
+        float mx = pill.left + 24 * s, my = pill.centerY() - 1.5f * s;
+        c.drawCircle(mx, my, 6 * s * ik, pStroke);
+        c.drawLine(mx + 4.4f * s, my + 4.4f * s, mx + 9 * s, my + 9 * s, pStroke);
+        text(c, "Where to?", pill.left + 42 * s, pill.centerY() + 5.5f * s, 16 * s, dark ? 0xFFEAF0F7 : 0xFF1B2634, BOLD, Paint.Align.LEFT);
+    }
+
+    private boolean navShown() { return nav != null && !panel; }
+
+    /** Next manoeuvre arrow, distance and instruction, inside the Maps card. */
+    private void drawNav(Canvas c, RectF m) {
+        pFill.setColor(dark ? 0x66101A28 : 0x55FFFFFF);
+        c.drawRoundRect(m, 16 * s, 16 * s, pFill);
+        drawTurn(c, nav.turn, m.left + 40 * s, m.centerY() - 8 * s, 25 * s, dark ? 0xFFFFFFFF : 0xFF14202E);
+        float x = m.left + 80 * s;
+        String d = nav.dist == null || nav.dist.isEmpty() ? "" : nav.dist;
+        text(c, fit(d, 27 * s, BOLD, m.right - x - 6 * s), x, m.top + m.height() * 0.40f, 27 * s, ink(), BOLD, Paint.Align.LEFT);
+        String ins = nav.instr == null ? "" : nav.instr;
+        text(c, fit(ins, 12.5f * s, MED, m.width() - 20 * s), m.left + 12 * s, m.bottom - 12 * s, 12.5f * s, dim(), MED, Paint.Align.LEFT);
+    }
+
+    /** Vector turn arrows (u = half size). */
+    private void drawTurn(Canvas c, int turn, float cx, float cy, float u, int color) {
+        pArrow.setColor(color);
+        pArrow.setStyle(Paint.Style.STROKE);
+        pArrow.setStrokeCap(Paint.Cap.ROUND);
+        pArrow.setStrokeJoin(Paint.Join.ROUND);
+        pArrow.setStrokeWidth(u * 0.26f);
+        float[] p;   // polyline in unit coordinates (x right, y down), last segment carries the arrow head
+        switch (turn) {
+            case NavInfo.LEFT:     p = new float[]{0.3f, 0.9f, 0.3f, 0.1f, -0.45f, 0.1f}; break;
+            case NavInfo.RIGHT:    p = new float[]{-0.3f, 0.9f, -0.3f, 0.1f, 0.45f, 0.1f}; break;
+            case NavInfo.SLIGHT_L: p = new float[]{0.3f, 0.9f, 0.3f, 0.25f, -0.2f, -0.45f}; break;
+            case NavInfo.SLIGHT_R: p = new float[]{-0.3f, 0.9f, -0.3f, 0.25f, 0.2f, -0.45f}; break;
+            case NavInfo.SHARP_L:  p = new float[]{0.4f, 0.9f, 0.4f, -0.1f, -0.35f, 0.5f}; break;
+            case NavInfo.SHARP_R:  p = new float[]{-0.4f, 0.9f, -0.4f, -0.1f, 0.35f, 0.5f}; break;
+            case NavInfo.UTURN:    p = new float[]{0.45f, 0.9f, 0.45f, -0.25f, 0.2f, -0.7f, -0.3f, -0.7f, -0.55f, -0.25f, -0.55f, 0.35f}; break;
+            case NavInfo.ROUNDABOUT:
+                pArrow.setStyle(Paint.Style.STROKE);
+                c.drawCircle(cx, cy + u * 0.2f, u * 0.42f, pArrow);
+                c.drawLine(cx, cy + u * 0.95f, cx, cy + u * 0.62f, pArrow);
+                p = new float[]{0f, -0.22f, 0f, -0.85f};
+                break;
+            case NavInfo.ARRIVE:
+                pFill.setColor(color);
+                c.drawCircle(cx, cy - u * 0.25f, u * 0.55f, pFill);
+                path.reset();
+                path.moveTo(cx - u * 0.45f, cy - u * 0.05f); path.lineTo(cx + u * 0.45f, cy - u * 0.05f); path.lineTo(cx, cy + u * 0.9f); path.close();
+                c.drawPath(path, pFill);
+                pFill.setColor(dark ? 0xFF28324A : 0xFFFFFFFF);
+                c.drawCircle(cx, cy - u * 0.25f, u * 0.2f, pFill);
+                return;
+            default:               p = new float[]{0f, 0.9f, 0f, -0.45f}; break;
+        }
+        int n = p.length / 2;
+        path.reset();
+        path.moveTo(cx + p[0] * u, cy + p[1] * u);
+        for (int i = 1; i < n - 1; i++) path.lineTo(cx + p[2 * i] * u, cy + p[2 * i + 1] * u);
+        // stop the shaft short of the tip; the head triangle closes the gap
+        float tx = p[2 * n - 2], ty = p[2 * n - 1], fx = p[2 * n - 4], fy = p[2 * n - 3];
+        float dx = tx - fx, dy = ty - fy, len = (float) Math.hypot(dx, dy);
+        dx /= len; dy /= len;
+        float head = 0.5f;
+        path.lineTo(cx + (tx - dx * head * 0.6f) * u, cy + (ty - dy * head * 0.6f) * u);
+        c.drawPath(path, pArrow);
+        pFill.setColor(color);
+        path.reset();
+        path.moveTo(cx + (tx + dx * head * 0.55f) * u, cy + (ty + dy * head * 0.55f) * u);
+        path.lineTo(cx + (tx - dx * head * 0.45f - dy * head * 0.62f) * u, cy + (ty - dy * head * 0.45f + dx * head * 0.62f) * u);
+        path.lineTo(cx + (tx - dx * head * 0.45f + dy * head * 0.62f) * u, cy + (ty - dy * head * 0.45f - dx * head * 0.62f) * u);
+        path.close();
+        c.drawPath(path, pFill);
     }
 
     // ---- Music card ----
@@ -1059,7 +1159,8 @@ public class CarView extends View {
             case MotionEvent.ACTION_DOWN:
                 down = -1;
                 longFired = false;
-                for (int i = 0; i < NT; i++) if (hit[i].contains(x, y)) { down = i; break; }
+                if (!navShown() && hit[T_DEST].contains(x, y)) down = T_DEST;
+                else for (int i = 0; i < NT; i++) if (i != T_DEST && hit[i].contains(x, y)) { down = i; break; }
                 if (down == T_VDN || down == T_VUP) {          // act on touch-down, then repeat while held
                     stepVol(down == T_VUP ? 1 : -1);
                     handler.postDelayed(volRepeat, 420);
@@ -1087,6 +1188,7 @@ public class CarView extends View {
     private void click(int t) {
         switch (t) {
             case T_MAPS: host.startDriveLayout(); break;
+            case T_DEST: host.askDestination(); break;
             case T_MUSIC:
                 if (!npAccess) host.openNotificationAccess();
                 else if (panel) host.mediaPlayPause();   // split view: never replace Maps, the card has its own controls
