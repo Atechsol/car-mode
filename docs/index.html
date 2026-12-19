@@ -53,16 +53,24 @@ a{color:inherit}
 .logo i{width:28px;height:28px;border-radius:50%;background:rgba(255,255,255,.92);display:grid;place-items:center}
 .logo i:after{content:"";width:12px;height:12px;border-radius:50%;background:var(--accent2)}
 .links{display:flex;align-items:center;gap:26px;font-size:14px}
-.links a{text-decoration:none;opacity:.92}.links a:hover{opacity:1}
-.toggle{width:58px;height:32px;border-radius:16px;border:1px solid rgba(255,255,255,.45);background:rgba(255,255,255,.2);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);cursor:pointer;position:relative}
+.links a{text-decoration:none;opacity:.88;padding:6px 2px;border-bottom:2px solid transparent;transition:opacity .2s,border-color .2s}.links a:hover,.links a:focus-visible{opacity:1;border-bottom-color:#fff}
+.toggle:hover{background:rgba(255,255,255,.34)}
+.toggle{transition:background .2s;width:58px;height:32px;border-radius:16px;border:1px solid rgba(255,255,255,.45);background:rgba(255,255,255,.2);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);cursor:pointer;position:relative}
 .toggle b{position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;display:grid;place-items:center;font-size:13px;transition:transform .45s cubic-bezier(.3,1.3,.5,1)}
 [data-theme=dark] .toggle b{transform:translateX(26px)}
 .copy{position:absolute;top:18%;left:0;right:0;text-align:center;color:#fff;padding:0 22px;z-index:2;text-shadow:0 2px 24px rgba(80,30,10,.28)}
 .pin{width:20px;height:20px;margin:0 auto 14px;opacity:.95}
 h1{font-size:clamp(34px,5.6vw,62px);line-height:1.04;letter-spacing:-1.8px;font-weight:600;max-width:760px;margin:0 auto 14px}
 .copy p{font-size:clamp(15px,1.7vw,18px);max-width:520px;margin:0 auto 24px;opacity:.95;line-height:1.5}
-.pillbtn{display:inline-flex;align-items:center;gap:8px;padding:12px 26px;border-radius:30px;font-weight:600;font-size:15px;text-decoration:none;background:#fff;color:#111;box-shadow:0 8px 24px rgba(0,0,0,.18),inset 0 -2px 0 rgba(0,0,0,.05);transition:transform .15s}
-.pillbtn:hover{transform:translateY(-2px)}
+.pillbtn{display:inline-flex;align-items:center;gap:8px;padding:12px 26px;border-radius:30px;font-weight:600;font-size:15px;text-decoration:none;color:#fff;
+  background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.6);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
+  box-shadow:0 6px 18px rgba(0,0,0,.14);transition:background .2s,color .2s,transform .2s,box-shadow .2s,border-color .2s;cursor:pointer}
+.pillbtn:hover,.pillbtn:focus-visible{background:#fff;color:#111;border-color:#fff;transform:translateY(-2px);box-shadow:0 14px 32px rgba(0,0,0,.28)}
+.pillbtn:active{transform:translateY(0) scale(.97);box-shadow:0 4px 12px rgba(0,0,0,.22)}
+.pillbtn:focus-visible,.blk:focus-visible,.toggle:focus-visible,.links a:focus-visible,.foot .fl a:focus-visible{outline:2px solid #fff;outline-offset:3px}
+[data-theme=dark] .pillbtn:focus-visible{outline-color:#ffb27a}
+[data-theme=dark] .pillbtn{background:rgba(255,255,255,.10);border-color:rgba(255,255,255,.45)}
+[data-theme=dark] .pillbtn:hover,[data-theme=dark] .pillbtn:focus-visible{background:#fff;color:#0b0d10;border-color:#fff;box-shadow:0 14px 34px rgba(255,157,92,.35)}
 .meta{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;max-width:1180px;margin:-10px auto 0;padding:0 22px;position:relative;z-index:2;font-size:14px;font-weight:600;color:var(--dim)}
 .meta span{padding:9px 20px;border-radius:24px;background:var(--surface);box-shadow:6px 6px 14px var(--lo),-5px -5px 12px var(--hi)}
 
@@ -100,7 +108,12 @@ h2{font-size:clamp(28px,4vw,42px);letter-spacing:-1px;font-weight:600;margin-bot
 code{font:13.5px ui-monospace,SFMono-Regular,Menlo,monospace;background:rgba(127,127,127,.16);padding:2px 7px;border-radius:8px;word-break:break-all}
 .cta-row{display:flex;gap:14px;flex-wrap:wrap;margin-top:30px}
 .blk{display:inline-flex;align-items:center;gap:8px;padding:14px 30px;border-radius:32px;font-weight:600;font-size:16px;text-decoration:none;background:var(--cta);color:var(--ctaink);box-shadow:0 12px 28px rgba(0,0,0,.28);transition:transform .15s}
-.blk:hover{transform:translateY(-2px)}
+.blk{transition:background .2s,color .2s,transform .2s,box-shadow .2s}
+.blk:hover,.blk:focus-visible{background:var(--accent2);color:#fff;transform:translateY(-2px);box-shadow:0 14px 30px rgba(196,98,58,.45)}
+.blk:active{transform:translateY(0) scale(.97)}
+.blk.soft:hover,.blk.soft:focus-visible{background:var(--cta);color:var(--ctaink);box-shadow:0 14px 30px rgba(0,0,0,.28)}
+[data-theme=dark] .blk:hover,[data-theme=dark] .blk:focus-visible{background:var(--accent);color:#0b0d10;box-shadow:0 14px 30px rgba(255,157,92,.4)}
+[data-theme=dark] .blk.soft:hover,[data-theme=dark] .blk.soft:focus-visible{background:#0d0f12;color:#fff}
 .blk.soft{background:var(--surface);color:var(--ink);box-shadow:8px 8px 18px var(--lo),-6px -6px 14px var(--hi)}
 .note{padding:22px 28px;margin-top:26px;font-size:15.5px;color:var(--dim)}
 .note b{color:var(--ink)}
@@ -115,7 +128,9 @@ footer{padding:30px 0 56px}
 .foot .by{font-size:22px;font-weight:700;letter-spacing:-.4px}
 .foot p{color:var(--dim);font-size:14.5px;margin-top:8px}
 .foot .fl{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:20px}
-.foot .fl a{padding:9px 20px;border-radius:24px;text-decoration:none;font-weight:600;font-size:14.5px;background:var(--surface);box-shadow:5px 5px 12px var(--lo),-4px -4px 10px var(--hi)}
+.foot .fl a{padding:9px 20px;border-radius:24px;text-decoration:none;font-weight:600;font-size:14.5px;background:var(--surface);box-shadow:5px 5px 12px var(--lo),-4px -4px 10px var(--hi);transition:background .2s,color .2s,transform .2s}
+.foot .fl a:hover,.foot .fl a:focus-visible{background:var(--cta);color:var(--ctaink);transform:translateY(-2px)}
+[data-theme=dark] .foot .fl a:hover,[data-theme=dark] .foot .fl a:focus-visible{background:var(--accent);color:#0b0d10}
 .sweep{position:fixed;inset:0;z-index:99;pointer-events:none;transform:translateY(100%)}
 @media(max-width:760px){.links a{display:none}.step{padding:22px 20px 22px 86px}.steps:before{left:41px}.hero{min-height:600px}.copy{top:15%}h1{letter-spacing:-1.2px}.car{width:86%;bottom:calc(22% - 30px)}.road{height:24%}.meta{margin-top:-6px}.meta span{font-size:13px;padding:8px 14px}section{padding:56px 0}.card{padding:22px}}
 @media(max-height:620px) and (min-width:761px){.copy{top:14%}.copy p{display:none}}
