@@ -17,13 +17,14 @@ import java.util.Random;
 
 /** The moving-car backdrop: parallax hills and pines, snow ground, speed streaks, a spinning-wheel car. */
 class Scene {
-    // car image geometry (pixels of assets/car.png)
-    private static final float WHEEL_F_X = 197, WHEEL_F_Y = 269, WHEEL_F_R = 84;
-    private static final float WHEEL_R_X = 816, WHEEL_R_Y = 267, WHEEL_R_R = 90;
+    // wheel geometry in the pixels of each car image: x, y, radius (front, rear)
+    private static final float[] WHEELS_SNOW = {197, 269, 84, 816, 267, 90};
+    private static final float[] WHEELS_FOREST = {168.2f, 244.2f, 69, 771.3f, 244.2f, 69};
+    private float[] wh = WHEELS_SNOW;
 
     static final int SNOW = 0, FOREST = 1;
-    private final Bitmap carSnow, carForest, wheelF, wheelR;
-    private Bitmap car;
+    private final Bitmap carSnow, carForest, wfSnow, wrSnow, wfForest, wrForest;
+    private Bitmap car, wheelF, wheelR;
     private int theme = SNOW;
     private Bitmap hills, pinesMid, pinesNear;
     private int W, H;
@@ -49,15 +50,25 @@ class Scene {
     private Shader shadowD, shadowL, beam;
     private Shader fSkyDark, fSkyLight, fGroundDark, fGroundLight;
     private float roadScroll;
+    private long frameId, pixFrame = -1;
+    private Bitmap pix;
+    private Canvas pixCanvas;
+    private final RectF pixDst = new RectF();
+    private final Paint pPix = new Paint();   // no filtering: nearest-neighbour upscale = chunky pixels
+    private int pixSize = 6;
     private float cacheCx = -1, cacheBottom = -1, cacheW = -1;
     private final Random rnd = new Random(7);
 
     Scene(AssetManager am) {
         carSnow = load(am, "car.png");
-        carForest = load(am, "car_polo.png");
+        carForest = load(am, "car_e30.png");
+        wfForest = load(am, "wheel_f_e30.png");
+        wrForest = load(am, "wheel_r_e30.png");
         car = carSnow;
-        wheelF = load(am, "wheel_f.png");
-        wheelR = load(am, "wheel_r.png");
+        wfSnow = load(am, "wheel_f.png");
+        wrSnow = load(am, "wheel_r.png");
+        wheelF = wfSnow;
+        wheelR = wrSnow;
         pLine.setStrokeCap(Paint.Cap.ROUND);
         for (int i = 0; i < NP; i++) respawn(i, true);
     }
@@ -76,7 +87,12 @@ class Scene {
     void setTheme(int t) {
         if (t == theme) return;
         theme = t;
-        car = t == FOREST ? carForest : carSnow;
+        boolean f = t == FOREST;
+        car = f ? carForest : carSnow;
+        wheelF = f ? wfForest : wfSnow;
+        wheelR = f ? wrForest : wrSnow;
+        wh = f ? WHEELS_FOREST : WHEELS_SNOW;
+        pFill.setAntiAlias(!f); pLine.setAntiAlias(!f); pCar.setAntiAlias(!f);   // hard pixel edges in the retro scene
         cacheCx = -1;
     }
 
@@ -189,7 +205,8 @@ class Scene {
         offNear += dt * 380f * speed;
         float gs = GROUND_SPEED * speed;
         roadScroll += gs * dt;
-        wheelAngle += dt * (gs / (WHEEL_F_R)) * (180f / (float) Math.PI) * 0.9f;
+        wheelAngle += dt * (gs / wh[2]) * (180f / (float) Math.PI) * 0.9f;
+        frameId++;
         for (int i = 0; i < NP; i++) {
             px[i] += pvx[i] * dt * speed;
             py[i] += pvy[i] * dt;
@@ -216,8 +233,28 @@ class Scene {
         if (x + 2 * bw < W) c.drawBitmap(b, x + 2 * bw, y, pLayer);
     }
 
-    /** carCx/carBottom/carW in pixels. */
+    /** carCx/carBottom/carW in pixels. The forest theme is drawn small and scaled up for a pixel-art look. */
     void draw(Canvas c, boolean dark, float carCx, float carBottom, float carW, boolean showCar) {
+        if (theme != FOREST) { drawScene(c, dark, carCx, carBottom, carW, showCar); return; }
+        pixSize = Math.max(3, Math.round(2.2f * s));
+        int pw = (W + pixSize - 1) / pixSize, ph = (H + pixSize - 1) / pixSize;
+        if (pix == null || pix.getWidth() != pw || pix.getHeight() != ph) {
+            pix = Bitmap.createBitmap(pw, ph, Bitmap.Config.ARGB_8888);
+            pixCanvas = new Canvas(pix);
+            pixFrame = -1;
+        }
+        if (pixFrame != frameId) {     // the main pass and the frosted-glass pass share one render per frame
+            pixFrame = frameId;
+            pixCanvas.save();
+            pixCanvas.scale(1f / pixSize, 1f / pixSize);
+            drawScene(pixCanvas, dark, carCx, carBottom, carW, showCar);
+            pixCanvas.restore();
+        }
+        pixDst.set(0, 0, pw * pixSize, ph * pixSize);
+        c.drawBitmap(pix, null, pixDst, pPix);
+    }
+
+    private void drawScene(Canvas c, boolean dark, float carCx, float carBottom, float carW, boolean showCar) {
         boolean forest = theme == FOREST;
         float carH = carW * carAspect();
         // sky
@@ -267,7 +304,7 @@ class Scene {
         c.drawRect(0, top, W, H, pFill);
         pFill.setColor(dark ? 0x40FFFFFF : 0x55FFFFFF);
         c.drawRect(0, top, W, top + 3 * s, pFill);
-        float y = top + (H - top) * 0.62f, dash = 78 * s, gap = 64 * s, per = dash + gap;
+        float y = top + (H - top) * 0.30f, dash = 78 * s, gap = 64 * s, per = dash + gap;
         pFill.setColor(dark ? 0xAAC9D3A8 : 0xDDFFFFFF);
         float x = (roadScroll % per) - per;
         for (; x < W; x += per) c.drawRoundRect(x, y - 3 * s, x + dash, y + 3 * s, 3 * s, 3 * s, pFill);
@@ -276,7 +313,7 @@ class Scene {
     private void drawCar(Canvas c, boolean dark, float carCx, float carBottom, float carW, float carH) {
         boolean forest = theme == FOREST;
         // headlight position as fractions of the car image (the car faces left in both themes)
-        float hx = forest ? 0.30f : 0.49f, hy = forest ? 0.42f : 0.30f;
+        float hx = forest ? 0.46f : 0.49f, hy = forest ? 0.40f : 0.30f;
         if (carCx != cacheCx || carBottom != cacheBottom || carW != cacheW) {
             cacheCx = carCx; cacheBottom = carBottom; cacheW = carW;
             shadowD = new RadialGradient(carCx, carBottom, carW * 0.52f, 0xAA000000, 0x00000000, Shader.TileMode.CLAMP);
@@ -313,10 +350,8 @@ class Scene {
         c.translate(-carW / 2f, -carH);
         rect.set(0, 0, carW, carH);
         c.drawBitmap(car, null, rect, pCar);
-        if (!forest) {
-            spinWheel(c, wheelF, WHEEL_F_X * f, WHEEL_F_Y * f, WHEEL_F_R * f);
-            spinWheel(c, wheelR, WHEEL_R_X * f, WHEEL_R_Y * f, WHEEL_R_R * f);
-        }
+        spinWheel(c, wheelF, wh[0] * f, wh[1] * f, wh[2] * f);
+        spinWheel(c, wheelR, wh[3] * f, wh[4] * f, wh[5] * f);
         c.restore();
     }
 
@@ -341,7 +376,13 @@ class Scene {
         for (int i = 0; i < NP; i++) {
             if (forest && (i & 1) == 1) continue;       // fewer, slower, greener particles: drifting leaves
             float len = pvx[i] * 0.022f * speed;
-            if (forest) { pLine.setColor(dark ? 0xFF8DC36B : (i % 3 == 0 ? 0xFFD9B84A : 0xFF5F9E4B)); pLine.setStrokeWidth(psz[i] * 0.8f); pLine.setAlpha(dark ? 170 : 200); }
+            if (forest) {
+                pFill.setColor(dark ? 0xFF8DC36B : (i % 3 == 0 ? 0xFFD9B84A : 0xFF5F9E4B));
+                float q = pixSize * (psz[i] > 3 * s ? 2 : 1);
+                float lx = Math.round(px[i] / pixSize) * pixSize, ly = Math.round(py[i] / pixSize) * pixSize;
+                c.drawRect(lx, ly, lx + q, ly + q, pFill);
+                continue;
+            }
             else { pLine.setColor(dark ? 0xCCFFFFFF : 0xFFFFFFFF); pLine.setStrokeWidth(psz[i]); pLine.setAlpha(dark ? 215 : 235); }
             c.drawLine(px[i] - len, py[i] - pvy[i] * 0.02f, px[i], py[i], pLine);
         }
