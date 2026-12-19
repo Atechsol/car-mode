@@ -66,6 +66,7 @@ public class MainActivity extends Activity implements CarView.Host {
         boolean day = prefs.contains("lastDay") ? prefs.getBoolean("lastDay", true) : hourIsDay();
         if (!prefs.contains("lastDay")) prefs.edit().putBoolean("lastDay", day).putBoolean("dark", !day).apply();
         view.setDark(prefs.getBoolean("dark", !day));
+        lastDarkSeen = prefs.getBoolean("dark", !day);
         view.setIcons(Glyphs.mapsPin(), iconBitmap(CarView.MUSIC, null),
                 Glyphs.phone(), iconBitmap("com.android.settings", null));
         applyBackground();
@@ -112,6 +113,9 @@ public class MainActivity extends Activity implements CarView.Host {
     private final Runnable poll = new Runnable() {
         @Override public void run() {
             pollBattery();
+            NavInfo n = MediaListener.nav;
+            if (n != null && android.os.SystemClock.elapsedRealtime() - n.stamp > 120000) n = null;   // Maps stopped updating
+            view.setNav(n);
             int max = audio.getStreamMaxVolume(AudioManager.STREAM_MUSIC);
             view.setVolume01(max > 0 ? audio.getStreamVolume(AudioManager.STREAM_MUSIC) / (float) max : 0f);
             pollMedia();
@@ -281,6 +285,7 @@ public class MainActivity extends Activity implements CarView.Host {
     }
 
     private boolean wantMapsBeside;
+    private String pendingDest;
 
     @Override public void onMultiWindowModeChanged(boolean inMulti, android.content.res.Configuration cfg) {
         super.onMultiWindowModeChanged(inMulti, cfg);
@@ -288,7 +293,8 @@ public class MainActivity extends Activity implements CarView.Host {
             wantMapsBeside = false;
             handler.postDelayed(new Runnable() {
                 @Override public void run() {
-                    Intent i = getPackageManager().getLaunchIntentForPackage(CarView.MAPS);
+                    Intent i = pendingDest != null ? navIntent(pendingDest) : getPackageManager().getLaunchIntentForPackage(CarView.MAPS);
+                    pendingDest = null;
                     if (i != null) {
                         i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_LAUNCH_ADJACENT);
                         startActivity(i);
@@ -298,10 +304,55 @@ public class MainActivity extends Activity implements CarView.Host {
         }
     }
 
+    private Intent navIntent(String q) {
+        return new Intent(Intent.ACTION_VIEW, Uri.parse("google.navigation:q=" + Uri.encode(q) + "&mode=d")).setPackage(CarView.MAPS);
+    }
+
+    /** "Where to?": type a place, or tap Home / Work (saved in Car Launcher settings). Starts navigation in Maps. */
+    @Override public void askDestination() {
+        final android.widget.EditText box = new android.widget.EditText(this);
+        box.setHint("Address or place");
+        box.setSingleLine(true);
+        box.setImeOptions(android.view.inputmethod.EditorInfo.IME_ACTION_GO | android.view.inputmethod.EditorInfo.IME_FLAG_NO_EXTRACT_UI);
+        final String home = prefs.getString("home", ""), work = prefs.getString("work", "");
+        android.app.AlertDialog.Builder b = new android.app.AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
+                .setTitle("Where to?").setView(box)
+                .setPositiveButton("Navigate", new android.content.DialogInterface.OnClickListener() {
+                    @Override public void onClick(android.content.DialogInterface d, int w) { startNavigation(box.getText().toString().trim()); }
+                });
+        if (!home.isEmpty()) b.setNeutralButton("Home", new android.content.DialogInterface.OnClickListener() {
+            @Override public void onClick(android.content.DialogInterface d, int w) { startNavigation(home); }
+        });
+        if (!work.isEmpty()) b.setNegativeButton("Work", new android.content.DialogInterface.OnClickListener() {
+            @Override public void onClick(android.content.DialogInterface d, int w) { startNavigation(work); }
+        });
+        android.app.AlertDialog dlg = b.create();
+        box.setOnEditorActionListener(new android.widget.TextView.OnEditorActionListener() {
+            @Override public boolean onEditorAction(android.widget.TextView v, int a, android.view.KeyEvent e) {
+                startNavigation(box.getText().toString().trim());
+                return true;
+            }
+        });
+        dlg.show();
+        if (home.isEmpty() && work.isEmpty()) Toast.makeText(this, "Tip: save Home and Work in Car Launcher settings", Toast.LENGTH_SHORT).show();
+    }
+
+    private void startNavigation(String q) {
+        if (q.isEmpty()) return;
+        if (isInMultiWindowMode() || !SplitService.isRunning()) {
+            Intent i = navIntent(q).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | (isInMultiWindowMode() ? Intent.FLAG_ACTIVITY_LAUNCH_ADJACENT : 0));
+            try { startActivity(i); } catch (Exception e) { Toast.makeText(this, "Google Maps isn't available", Toast.LENGTH_SHORT).show(); }
+        } else {
+            pendingDest = q;           // split first, then Maps opens already navigating
+            startDriveLayout();
+        }
+    }
+
     /** One tap: Maps on one side, Car Mode on the other. */
     @Override public void startDriveLayout() {
         if (isInMultiWindowMode()) {                     // already split: just put Maps beside us
-            Intent i = getPackageManager().getLaunchIntentForPackage(CarView.MAPS);
+            Intent i = pendingDest != null ? navIntent(pendingDest) : getPackageManager().getLaunchIntentForPackage(CarView.MAPS);
+            pendingDest = null;
             if (i != null) {
                 i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_LAUNCH_ADJACENT);
                 startActivity(i);
@@ -355,10 +406,12 @@ public class MainActivity extends Activity implements CarView.Host {
     }
 
     private long wallStamp = -1;
+    private boolean lastDarkSeen;
     private Bitmap splitStatic;
 
     /** Reads the background choices saved by the settings screen and hands them to the view. */
     private void applyBackground() {
+        if (prefs.contains("dark") && prefs.getBoolean("dark", false) != lastDarkSeen) { lastDarkSeen = prefs.getBoolean("dark", false); view.setDark(lastDarkSeen); }
         File wp = new File(getFilesDir(), "wallpaper.jpg");
         long stamp = wp.exists() ? wp.lastModified() : 0;
         if (stamp != wallStamp) {
