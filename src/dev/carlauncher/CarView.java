@@ -84,6 +84,10 @@ public class CarView extends View {
     private long npPos, npDur, npStamp;
     private float vol = 0.5f, volShow;
     private Bitmap wallpaper;
+    // background choice: BG_SNOW / BG_FOREST / BG_PHOTO; split view: SPLIT_ART (album colours) / SPLIT_STATIC
+    static final int BG_SNOW = 0, BG_FOREST = 1, BG_PHOTO = 2, SPLIT_ART = 0, SPLIT_STATIC = 1;
+    private int bgMode = BG_SNOW, splitMode = SPLIT_ART;
+    private Bitmap splitStatic, artBlur;
     private Bitmap icMaps, icMusic, icPhone, icSettings;
 
     // animation
@@ -177,12 +181,23 @@ public class CarView extends View {
         if (art != npArt) {
             npArt = art;
             artShader = art == null ? null : new BitmapShader(art, Shader.TileMode.CLAMP, Shader.TileMode.CLAMP);
+            // tiny two-step downscale = a cheap, smooth colour wash of the cover (CarPlay-style background)
+            artBlur = art == null ? null : Bitmap.createScaledBitmap(Bitmap.createScaledBitmap(art, 12, 12, true), 48, 48, true);
+            frostDirty = true;
         }
     }
 
     public void setVolume01(float v) { vol = v; }
 
     public void setWallpaper(Bitmap b) { wallpaper = b; frostDirty = true; }
+
+    /** Which full-screen background, which split-view background, and the static split image. */
+    public void setBackgroundMode(int bg, int split, Bitmap staticImg) {
+        bgMode = bg; splitMode = split; splitStatic = staticImg;
+        scene.setTheme(bg == BG_FOREST ? Scene.FOREST : Scene.SNOW);
+        layout();
+        frostDirty = true;
+    }
 
     public void start() {
         if (running) return;
@@ -283,7 +298,7 @@ public class CarView extends View {
             musicR.set(R - cardW, cardTop, R, cardTop + cardH);
             carBottom = cardTop + cardH;
             float free = musicR.left - mapsR.right - 26 * s;
-            carW = Math.min(free, 450 * s);
+            carW = Math.min(Math.min(free, 450 * s), 205 * s / scene.carAspect());
             carCx = (mapsR.right + musicR.left) / 2f;
             float carH = carW * scene.carAspect();
             horizon = carBottom - carH * 0.30f;
@@ -378,7 +393,8 @@ public class CarView extends View {
     }
 
     private void drawBackground(Canvas c, boolean foreground) {
-        if (wallpaper != null) {
+        if (panel) { drawSplitBackground(c); return; }
+        if (bgMode == BG_PHOTO && wallpaper != null) {
             float k = Math.max(W / (float) wallpaper.getWidth(), H / (float) wallpaper.getHeight()) * 1.14f;
             float dx = (W - wallpaper.getWidth() * k) / 2f + (float) Math.sin(time * 0.12) * 0.03f * W;
             float dy = (H - wallpaper.getHeight() * k) / 2f + (float) Math.cos(time * 0.09) * 0.02f * H;
@@ -390,8 +406,22 @@ public class CarView extends View {
             c.drawRect(0, 0, W, H, pFill);
             return;
         }
-        scene.draw(c, dark, carCx, carBottom, carW, !panel);
+        scene.draw(c, dark, carCx, carBottom, carW, true);
         if (foreground) scene.drawForeground(c, dark);
+    }
+
+    /** Split-view background: static, so it costs nothing and never competes with Maps for attention. */
+    private void drawSplitBackground(Canvas c) {
+        Bitmap b = (splitMode == SPLIT_ART && artBlur != null) ? artBlur : splitStatic;
+        if (b == null) { pFill.setColor(dark ? 0xFF101418 : 0xFFE8ECF0); c.drawRect(0, 0, W, H, pFill); return; }
+        float k = Math.max(W / (float) b.getWidth(), H / (float) b.getHeight());
+        mat.reset();
+        mat.postScale(k, k);
+        mat.postTranslate((W - b.getWidth() * k) / 2f, (H - b.getHeight() * k) / 2f);
+        c.drawBitmap(b, mat, pBmp);
+        boolean art = b == artBlur;
+        pFill.setColor(art ? (dark ? 0x80000000 : 0x8CFFFFFF) : (dark ? 0x33000000 : 0x66FFFFFF));
+        c.drawRect(0, 0, W, H, pFill);
     }
 
     // ---- glass ----
