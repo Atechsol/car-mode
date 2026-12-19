@@ -12,12 +12,16 @@ small weather lookup from [Open-Meteo](https://open-meteo.com) using your rounde
 ## Features
 
 - **Driving scene backgrounds** that move so the car feels like it is driving, with light and dark looks:
-  *Snow drive* (Porsche, snowy pines) and *Forest drive* (white Polo, green forest road).
+  *Snow drive* (Porsche, snowy pines) and *Forest drive* (white E30 on a pixel-art forest road). The wheels spin.
 - **Your own photo** as the background (landscape works best).
 - **Auto light/dark** by sunrise and sunset, with a bottom-to-top sweep animation. The sun/moon toggle overrides it.
 - **Glass, 3D-style UI**: clock with weather, charge ring, big round media buttons, **volume − / +** buttons
   that are easy to hit while driving (hold to repeat).
 - **Now playing** from any media app (title, artist, cover, progress, play/pause/next/previous).
+- **Where to?** on the Maps card: type a place, or tap Home / Work (set in settings), and navigation starts in Maps.
+- **Turn-by-turn on the card**: while Google Maps navigates, the Maps card shows the next turn arrow and the distance
+  (straight, left, right, slight, sharp, U-turn, roundabout). It reads Maps' own navigation notification
+  and keeps nothing.
 - **Split view**: tap the Maps card and Car Mode and Google Maps open side by side. In split view the left column
   becomes a CarPlay-style panel with shortcuts (Food, Coffee, Fuel, Parking) that search in Maps, and a
   now-playing card. Its background is the song's cover colours or a still image.
