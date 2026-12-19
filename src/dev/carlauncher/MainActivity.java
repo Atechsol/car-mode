@@ -68,8 +68,7 @@ public class MainActivity extends Activity implements CarView.Host {
         view.setDark(prefs.getBoolean("dark", !day));
         view.setIcons(Glyphs.mapsPin(), iconBitmap(CarView.MUSIC, null),
                 Glyphs.phone(), iconBitmap("com.android.settings", null));
-        File wp = new File(getFilesDir(), "wallpaper.jpg");
-        if (wp.exists()) view.setWallpaper(BitmapFactory.decodeFile(wp.getAbsolutePath()));
+        applyBackground();
         setContentView(view);
 
         if (checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION) != PackageManager.PERMISSION_GRANTED)
@@ -79,6 +78,7 @@ public class MainActivity extends Activity implements CarView.Host {
     @Override
     protected void onResume() {
         super.onResume();
+        applyBackground();
         hideSystemUi();
         view.requestApplyInsets();
         view.start();
@@ -323,9 +323,7 @@ public class MainActivity extends Activity implements CarView.Host {
         startActivity(new Intent(Intent.ACTION_DIAL).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
     }
 
-    @Override public void openSettings() {
-        startActivity(new Intent(Settings.ACTION_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
-    }
+    @Override public void openSettings() { openCarSettings(); }
 
     /** Opens a Maps search; in split-screen it lands in the other half so the layout stays put. */
     @Override public void openMapsSearch(String query) {
@@ -343,50 +341,37 @@ public class MainActivity extends Activity implements CarView.Host {
         }
     }
 
-    @Override public void pickWallpaper() {
-        Intent i = new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("image/*");
-        startActivityForResult(i, REQ_WALLPAPER);
+    /** The wallpaper button and the Settings tile both open Car Launcher settings. */
+    @Override public void pickWallpaper() { openCarSettings(); }
+
+    private void openCarSettings() {
+        startActivity(new Intent(this, SettingsActivity.class));
     }
 
     @Override public void resetWallpaper() {
-        new File(getFilesDir(), "wallpaper.jpg").delete();
-        view.setWallpaper(null);
-        Toast.makeText(this, "Moving-car scene restored", Toast.LENGTH_SHORT).show();
+        prefs.edit().putInt("bg", CarView.BG_SNOW).apply();
+        applyBackground();
+        Toast.makeText(this, "Snow drive restored", Toast.LENGTH_SHORT).show();
     }
 
-    @Override
-    protected void onActivityResult(int req, int res, Intent data) {
-        super.onActivityResult(req, res, data);
-        if (req != REQ_WALLPAPER || res != RESULT_OK || data == null || data.getData() == null) return;
-        try {
-            Uri u = data.getData();
-            BitmapFactory.Options o = new BitmapFactory.Options();
-            o.inJustDecodeBounds = true;
-            try (InputStream in = getContentResolver().openInputStream(u)) { BitmapFactory.decodeStream(in, null, o); }
-            int ss = 1;
-            while (o.outWidth / ss > 2800) ss *= 2;
-            o.inJustDecodeBounds = false;
-            o.inSampleSize = ss;
-            Bitmap b;
-            try (InputStream in = getContentResolver().openInputStream(u)) { b = BitmapFactory.decodeStream(in, null, o); }
-            if (b == null) return;
-            int rot = 0;
-            try (InputStream in = getContentResolver().openInputStream(u)) {
-                int ori = new android.media.ExifInterface(in).getAttributeInt(android.media.ExifInterface.TAG_ORIENTATION, 1);
-                rot = ori == 6 ? 90 : ori == 3 ? 180 : ori == 8 ? 270 : 0;
-            } catch (Exception ignored) { }
-            if (rot != 0) {
-                Matrix m = new Matrix();
-                m.postRotate(rot);
-                b = Bitmap.createBitmap(b, 0, 0, b.getWidth(), b.getHeight(), m, true);
-            }
-            try (FileOutputStream out = new FileOutputStream(new File(getFilesDir(), "wallpaper.jpg"))) {
-                b.compress(Bitmap.CompressFormat.JPEG, 90, out);
-            }
-            view.setWallpaper(b);
-        } catch (Exception e) {
-            Toast.makeText(this, "Couldn't load that image", Toast.LENGTH_SHORT).show();
+    private long wallStamp = -1;
+    private Bitmap splitStatic;
+
+    /** Reads the background choices saved by the settings screen and hands them to the view. */
+    private void applyBackground() {
+        File wp = new File(getFilesDir(), "wallpaper.jpg");
+        long stamp = wp.exists() ? wp.lastModified() : 0;
+        if (stamp != wallStamp) {
+            wallStamp = stamp;
+            view.setWallpaper(stamp == 0 ? null : BitmapFactory.decodeFile(wp.getAbsolutePath()));
         }
+        if (splitStatic == null) {
+            try (InputStream in = getAssets().open("split_bg.jpg")) { splitStatic = BitmapFactory.decodeStream(in); }
+            catch (Exception ignored) { }
+        }
+        int bg = prefs.getInt("bg", CarView.BG_SNOW);
+        if (bg == CarView.BG_PHOTO && stamp == 0) bg = CarView.BG_SNOW;
+        view.setBackgroundMode(bg, prefs.getInt("splitBg", CarView.SPLIT_ART), splitStatic);
     }
 
     @Override public void onTheme(boolean dark) { prefs.edit().putBoolean("dark", dark).apply(); }

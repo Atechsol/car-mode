@@ -2,3 +2,4 @@ build/
 *.apk
 debug.keystore
 .DS_Store
+CarMode.apk.idsig
