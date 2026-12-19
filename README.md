@@ -4,7 +4,7 @@ A free, ad-free, offline-first **car launcher for an old Android phone**. Plug t
 CarPlay-style dashboard: a big clock with weather, the charging state, now-playing controls, and one tap to put
 **Google Maps and the music side by side**. Made for cars that only have an AUX jack.
 
-Built for a Samsung Galaxy A50 (Android 11). No account, no tracking, no ads. The only network request is a
+Built for a Samsung Galaxy A50 (Android 11); needs Android 9 or newer. No account, no tracking, no ads. The only network request is a
 small weather lookup from [Open-Meteo](https://open-meteo.com) using your rounded location.
 
 <p align="center"><img src="docs/screenshot-full.png" width="720" alt="Car Mode full-screen layout"></p>
@@ -29,10 +29,18 @@ small weather lookup from [Open-Meteo](https://open-meteo.com) using your rounde
 
 ## Install
 
-You need the Android SDK build tools (platform 30, build-tools 30.0.3) and JDK 17. Then:
+**The easy way:** open the [project page](https://atechsol.github.io/car-mode/) on your phone, or download
+[`CarMode.apk`](https://github.com/Atechsol/car-mode/releases/latest/download/CarMode.apk) from the
+[latest release](https://github.com/Atechsol/car-mode/releases/latest), open it, allow installs from your browser
+when asked, and tap **Install**. Play Protect may say the app is unrecognised, because it isn't from the Play
+Store; the whole source is here. Each release lists the file's SHA-256 so you can check the download
+(`shasum -a 256 CarMode.apk`).
+
+**Build it yourself:** you need the Android SDK build tools (platform 30, build-tools 30.0.3) and JDK 17. Then:
 
 ```sh
 ./build.sh                 # builds and signs CarMode.apk with a local debug key
+# release key: KEYSTORE=/path/key.jks KEYSTORE_PASS=... ./build.sh
 adb install -r CarMode.apk
 ```
 
