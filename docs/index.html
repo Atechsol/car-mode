@@ -22,7 +22,7 @@
   --ring:rgba(255,255,255,.12);--glass:rgba(255,255,255,.07);
 }
 *{box-sizing:border-box;margin:0}
-html{scroll-behavior:smooth}
+html{scroll-behavior:smooth;overflow-x:hidden;max-width:100%}
 body{font:17px/1.6 -apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var(--ink);background:var(--surface);overflow-x:hidden;transition:background .3s}
 a{color:inherit}
 .wrap{max-width:1080px;margin:0 auto;padding:0 22px;position:relative}
@@ -77,7 +77,7 @@ h1{font-size:clamp(34px,5.6vw,62px);line-height:1.04;letter-spacing:-1.8px;font-
 /* ---------- soft embossed components ---------- */
 .emb{background:var(--surface);border-radius:30px;box-shadow:14px 14px 34px var(--lo),-12px -12px 30px var(--hi);border:1px solid var(--line)}
 .inset{background:var(--surface);border-radius:20px;box-shadow:inset 6px 6px 14px var(--lo),inset -6px -6px 14px var(--hi)}
-section{padding:78px 0;position:relative}
+section{padding:78px 0;position:relative;overflow:hidden}
 .rings{position:absolute;pointer-events:none;z-index:0}
 .rings circle{fill:none;stroke:var(--ring);stroke-width:1.6}
 section>.wrap{z-index:1}
@@ -132,8 +132,9 @@ footer{padding:30px 0 56px}
 .foot .fl a:hover,.foot .fl a:focus-visible{background:var(--cta);color:var(--ctaink);transform:translateY(-2px)}
 [data-theme=dark] .foot .fl a:hover,[data-theme=dark] .foot .fl a:focus-visible{background:var(--accent);color:#0b0d10}
 .sweep{position:fixed;inset:0;z-index:99;pointer-events:none;transform:translateY(100%)}
-@media(max-width:760px){.links a{display:none}.step{padding:22px 20px 22px 86px}.steps:before{left:41px}.hero{min-height:600px}.copy{top:15%}h1{letter-spacing:-1.2px}.car{width:86%;bottom:calc(22% - 30px)}.road{height:24%}.meta{margin-top:-6px}.meta span{font-size:13px;padding:8px 14px}section{padding:56px 0}.card{padding:22px}}
+@media(max-width:760px){.rings{width:360px;height:360px}.rings[style*="right"]{right:-150px!important}.rings[style*="left"]{left:-150px!important}.links a{display:none}.step{padding:22px 20px 22px 86px}.steps:before{left:41px}.hero{min-height:600px}.copy{top:15%}h1{letter-spacing:-1.2px}.car{width:86%;bottom:calc(22% - 30px)}.road{height:24%}.meta{margin-top:-6px}.meta span{font-size:13px;padding:8px 14px}section{padding:56px 0}.card{padding:22px}}
 @media(max-height:620px) and (min-width:761px){.copy{top:14%}.copy p{display:none}}
+@media(max-width:480px){.step{padding:20px 16px 20px 66px}.step:before{left:14px;width:40px;height:40px;font-size:17px}.steps:before{left:27px}h2{letter-spacing:-.6px}.foot{padding:30px 20px}details{padding:18px 20px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 
 /* Dark theme: frosted white glass panels with near-black text (shadcn-style) so copy stays readable */
