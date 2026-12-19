@@ -28,9 +28,10 @@ a{color:inherit}
 .wrap{max-width:1080px;margin:0 auto;padding:0 22px;position:relative}
 
 /* ---------- hero card (dusk landscape) ---------- */
-.stage{padding:22px 22px 0}
-.hero{position:relative;max-width:1180px;height:min(82vh,640px);min-height:520px;margin:0 auto;border-radius:34px;overflow:hidden;
-  background:linear-gradient(180deg,var(--sky1) 0%,var(--sky2) 52%,var(--sky3) 78%);box-shadow:0 40px 80px -30px var(--lo),0 10px 30px -10px var(--lo);isolation:isolate}
+.stage{padding:0}
+.hero{position:relative;width:100%;height:100vh;height:100svh;min-height:560px;overflow:hidden;
+  background:linear-gradient(180deg,var(--sky1) 0%,var(--sky2) 52%,var(--sky3) 78%);isolation:isolate;
+  -webkit-mask-image:linear-gradient(180deg,#000 0,#000 84%,transparent 100%);mask-image:linear-gradient(180deg,#000 0,#000 84%,transparent 100%)}
 .stars{position:absolute;inset:0;opacity:0;transition:opacity .6s;background-image:radial-gradient(1.4px 1.4px at 12% 18%,#fff,transparent),radial-gradient(1.2px 1.2px at 30% 9%,#fff,transparent),radial-gradient(1.6px 1.6px at 55% 14%,#fff,transparent),radial-gradient(1.2px 1.2px at 74% 8%,#fff,transparent),radial-gradient(1.4px 1.4px at 88% 20%,#fff,transparent),radial-gradient(1px 1px at 44% 26%,#fff,transparent),radial-gradient(1px 1px at 64% 30%,#fff,transparent)}
 [data-theme=dark] .stars{opacity:.9}
 .layer{position:absolute;left:0;bottom:0;width:200%;height:100%;will-change:transform}
@@ -38,13 +39,13 @@ a{color:inherit}
 .layer svg+svg{left:50%}
 .l1{animation:drift 90s linear infinite}.l2{animation:drift 55s linear infinite}.l3{animation:drift 30s linear infinite}
 @keyframes drift{from{transform:translateX(-50%)}to{transform:translateX(0)}}
-.mist{position:absolute;left:0;right:0;bottom:15%;height:30%;background:linear-gradient(180deg,transparent,var(--mist),transparent);pointer-events:none}
-.road{position:absolute;left:0;right:0;bottom:0;height:17%;background:var(--road)}
+.mist{position:absolute;left:0;right:0;bottom:19%;height:30%;background:linear-gradient(180deg,transparent,var(--mist),transparent);pointer-events:none}
+.road{position:absolute;left:0;right:0;bottom:0;height:22%;background:var(--road)}
 .road:before{content:"";position:absolute;left:0;right:0;top:44%;height:5px;background:repeating-linear-gradient(90deg,var(--dash) 0 90px,transparent 90px 190px);opacity:.8;animation:dash 1.1s linear infinite}
 @keyframes dash{from{background-position:0 0}to{background-position:190px 0}}
-.car{position:absolute;left:50%;bottom:calc(17% - 34px);width:min(52%,470px);transform:translateX(-50%);animation:bob 2.4s ease-in-out infinite;filter:drop-shadow(0 18px 14px rgba(0,0,0,.35))}
+.car{position:absolute;left:50%;bottom:calc(22% - 42px);width:min(46%,520px);transform:translateX(-50%);animation:bob 2.4s ease-in-out infinite;filter:drop-shadow(0 18px 14px rgba(0,0,0,.35))}
 @keyframes bob{50%{transform:translateX(-50%) translateY(-3px)}}
-.hnav{position:absolute;top:0;left:0;right:0;display:flex;align-items:center;justify-content:space-between;padding:22px 30px;color:#fff;z-index:3}
+.hnav{position:absolute;top:0;left:0;right:0;display:flex;align-items:center;justify-content:space-between;padding:24px clamp(18px,4vw,56px);color:#fff;z-index:3}
 .logo{display:flex;align-items:center;gap:10px;font-weight:700;text-decoration:none;font-size:15px}
 .logo i{width:28px;height:28px;border-radius:50%;background:rgba(255,255,255,.92);display:grid;place-items:center}
 .logo i:after{content:"";width:12px;height:12px;border-radius:50%;background:var(--accent2)}
@@ -53,13 +54,13 @@ a{color:inherit}
 .toggle{width:58px;height:32px;border-radius:16px;border:1px solid rgba(255,255,255,.45);background:rgba(255,255,255,.2);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);cursor:pointer;position:relative}
 .toggle b{position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;display:grid;place-items:center;font-size:13px;transition:transform .45s cubic-bezier(.3,1.3,.5,1)}
 [data-theme=dark] .toggle b{transform:translateX(26px)}
-.copy{position:absolute;top:17%;left:0;right:0;text-align:center;color:#fff;padding:0 22px;z-index:2;text-shadow:0 2px 24px rgba(80,30,10,.28)}
+.copy{position:absolute;top:18%;left:0;right:0;text-align:center;color:#fff;padding:0 22px;z-index:2;text-shadow:0 2px 24px rgba(80,30,10,.28)}
 .pin{width:20px;height:20px;margin:0 auto 14px;opacity:.95}
 h1{font-size:clamp(34px,5.6vw,62px);line-height:1.04;letter-spacing:-1.8px;font-weight:600;max-width:760px;margin:0 auto 14px}
 .copy p{font-size:clamp(15px,1.7vw,18px);max-width:520px;margin:0 auto 24px;opacity:.95;line-height:1.5}
 .pillbtn{display:inline-flex;align-items:center;gap:8px;padding:12px 26px;border-radius:30px;font-weight:600;font-size:15px;text-decoration:none;background:#fff;color:#111;box-shadow:0 8px 24px rgba(0,0,0,.18),inset 0 -2px 0 rgba(0,0,0,.05);transition:transform .15s}
 .pillbtn:hover{transform:translateY(-2px)}
-.meta{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;max-width:1180px;margin:30px auto 0;font-size:14px;font-weight:600;color:var(--dim)}
+.meta{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;max-width:1180px;margin:-10px auto 0;padding:0 22px;position:relative;z-index:2;font-size:14px;font-weight:600;color:var(--dim)}
 .meta span{padding:9px 20px;border-radius:24px;background:var(--surface);box-shadow:6px 6px 14px var(--lo),-5px -5px 12px var(--hi)}
 
 /* ---------- soft embossed components ---------- */
@@ -113,7 +114,8 @@ footer{padding:30px 0 56px}
 .foot .fl{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:20px}
 .foot .fl a{padding:9px 20px;border-radius:24px;text-decoration:none;font-weight:600;font-size:14.5px;background:var(--surface);box-shadow:5px 5px 12px var(--lo),-4px -4px 10px var(--hi)}
 .sweep{position:fixed;inset:0;z-index:99;pointer-events:none;transform:translateY(100%)}
-@media(max-width:760px){.links a{display:none}.hnav{padding:18px}.step{padding:22px 20px 22px 86px}.steps:before{left:41px}.hero{min-height:560px}.copy{top:17%}.car{width:78%}}
+@media(max-width:760px){.links a{display:none}.step{padding:22px 20px 22px 86px}.steps:before{left:41px}.hero{min-height:600px}.copy{top:15%}h1{letter-spacing:-1.2px}.car{width:86%;bottom:calc(22% - 30px)}.road{height:24%}.meta{margin-top:-6px}.meta span{font-size:13px;padding:8px 14px}section{padding:56px 0}.card{padding:22px}}
+@media(max-height:620px) and (min-width:761px){.copy{top:14%}.copy p{display:none}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 </style>
 </head>
@@ -122,10 +124,10 @@ footer{padding:30px 0 56px}
 <div class="stage">
   <div class="hero" id="top">
     <div class="stars"></div>
-    <div class="layer l1"><svg viewBox="0 0 1000 400" preserveAspectRatio="none"><path fill="var(--m1)" d="M0 400V250C90 200 170 150 260 140 360 130 430 210 520 190 620 168 690 90 790 100 880 108 940 170 1000 215V400Z"/></svg><svg viewBox="0 0 1000 400" preserveAspectRatio="none"><path fill="var(--m1)" d="M0 400V250C90 200 170 150 260 140 360 130 430 210 520 190 620 168 690 90 790 100 880 108 940 170 1000 215V400Z"/></svg></div>
-    <div class="layer l2"><svg viewBox="0 0 1000 400" preserveAspectRatio="none"><path fill="var(--m2)" d="M0 400V290C110 250 200 200 310 215 420 230 470 290 580 270 690 250 750 170 860 180 930 188 970 215 1000 235V400Z"/></svg><svg viewBox="0 0 1000 400" preserveAspectRatio="none"><path fill="var(--m2)" d="M0 400V290C110 250 200 200 310 215 420 230 470 290 580 270 690 250 750 170 860 180 930 188 970 215 1000 235V400Z"/></svg></div>
+    <div class="layer l1"><svg viewBox="0 0 1000 400" preserveAspectRatio="none"><path fill="var(--m1)" d="M0 400V215C90 200 170 150 260 140 360 130 430 210 520 190 620 168 690 90 790 100 880 108 940 170 1000 215V400Z"/></svg><svg viewBox="0 0 1000 400" preserveAspectRatio="none"><path fill="var(--m1)" d="M0 400V215C90 200 170 150 260 140 360 130 430 210 520 190 620 168 690 90 790 100 880 108 940 170 1000 215V400Z"/></svg></div>
+    <div class="layer l2"><svg viewBox="0 0 1000 400" preserveAspectRatio="none"><path fill="var(--m2)" d="M0 400V235C110 250 200 200 310 215 420 230 470 290 580 270 690 250 750 170 860 180 930 188 970 215 1000 235V400Z"/></svg><svg viewBox="0 0 1000 400" preserveAspectRatio="none"><path fill="var(--m2)" d="M0 400V235C110 250 200 200 310 215 420 230 470 290 580 270 690 250 750 170 860 180 930 188 970 215 1000 235V400Z"/></svg></div>
     <div class="mist"></div>
-    <div class="layer l3"><svg viewBox="0 0 1000 400" preserveAspectRatio="none"><path fill="var(--m3)" d="M0 400V330C80 305 150 300 230 318 330 340 400 310 500 298 610 285 680 330 780 332 880 334 940 312 1000 300V400Z"/></svg><svg viewBox="0 0 1000 400" preserveAspectRatio="none"><path fill="var(--m3)" d="M0 400V330C80 305 150 300 230 318 330 340 400 310 500 298 610 285 680 330 780 332 880 334 940 312 1000 300V400Z"/></svg></div>
+    <div class="layer l3"><svg viewBox="0 0 1000 400" preserveAspectRatio="none"><path fill="var(--m3)" d="M0 400V300C80 305 150 300 230 318 330 340 400 310 500 298 610 285 680 330 780 332 880 334 940 312 1000 300V400Z"/></svg><svg viewBox="0 0 1000 400" preserveAspectRatio="none"><path fill="var(--m3)" d="M0 400V300C80 305 150 300 230 318 330 340 400 310 500 298 610 285 680 330 780 332 880 334 940 312 1000 300V400Z"/></svg></div>
     <div class="road"></div>
     <img class="car" src="img/car-e30.png" alt="A white BMW E30 driving along a road at dusk">
     <div class="hnav">
@@ -144,13 +146,6 @@ footer{padding:30px 0 56px}
 </div>
 
 <main>
-  <section id="app">
-    <svg class="rings" style="right:-180px;top:-60px" width="620" height="620" viewBox="0 0 620 620"><circle cx="310" cy="310" r="300"/><circle cx="310" cy="310" r="220"/><circle cx="310" cy="310" r="140"/></svg>
-    <div class="wrap">
-      <div class="emb" style="padding:16px;max-width:980px;margin:0 auto"><img id="shot" src="img/forest-light.jpg" alt="Car Mode home screen: clock, Maps card, YT Music card, driving E30" style="width:100%;display:block;border-radius:22px"></div>
-    </div>
-  </section>
-
   <section id="problem">
     <div class="wrap">
       <div class="eyebrow">The problem</div>
@@ -244,10 +239,9 @@ footer{padding:30px 0 56px}
 <div class="sweep" id="sweep"></div>
 <script>
 (function(){
-  var root=document.documentElement,tk=document.getElementById('tk'),sweep=document.getElementById('sweep'),shot=document.getElementById('shot'),busy=false;
+  var root=document.documentElement,tk=document.getElementById('tk'),sweep=document.getElementById('sweep'),busy=false;
   var COL={light:'#e4e5e8',dark:'#1b1d22'};
-  function set(t){root.setAttribute('data-theme',t);tk.innerHTML=t==='dark'?'&#127769;':'&#9728;&#65039;';
-    shot.src=t==='dark'?'img/forest-dark.jpg':'img/forest-light.jpg';try{localStorage.setItem('cm-theme',t)}catch(e){}}
+  function set(t){root.setAttribute('data-theme',t);tk.innerHTML=t==='dark'?'&#127769;':'&#9728;&#65039;';try{localStorage.setItem('cm-theme',t)}catch(e){}}
   var saved=null;try{saved=localStorage.getItem('cm-theme')}catch(e){}
   var h=new Date().getHours(),auto=(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches)||h>=19||h<6?'dark':'light';
   set(saved||auto);
