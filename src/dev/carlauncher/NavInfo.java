@@ -42,6 +42,11 @@ final class NavInfo {
         // the instruction is whichever line is not just a distance
         String instr = !x.isEmpty() && !DIST.matcher(x).replaceAll("").trim().isEmpty() && !x.equals(t) ? x : t;
         if (inTitle && DIST.matcher(t).replaceAll("").trim().length() < 2 && !x.isEmpty()) instr = x;
+        // Maps sends "53 min \u00B7 30 km \u00B7 8:20 pm ETA"; the ETA part does not fit on the card
+        String[] parts = s.split("\\s*\u00B7\\s*");
+        if (parts.length >= 3 && parts[parts.length - 1].toLowerCase(Locale.ROOT).contains("eta")) {
+            s = parts[0] + " \u00B7 " + parts[1];
+        }
         return new NavInfo(turn, dist, instr, s, now);
     }
 
