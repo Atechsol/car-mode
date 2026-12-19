@@ -21,7 +21,10 @@ class Scene {
     private static final float WHEEL_F_X = 197, WHEEL_F_Y = 269, WHEEL_F_R = 84;
     private static final float WHEEL_R_X = 816, WHEEL_R_Y = 267, WHEEL_R_R = 90;
 
-    private final Bitmap car, wheelF, wheelR;
+    static final int SNOW = 0, FOREST = 1;
+    private final Bitmap carSnow, carForest, wheelF, wheelR;
+    private Bitmap car;
+    private int theme = SNOW;
     private Bitmap hills, pinesMid, pinesNear;
     private int W, H;
     private float s, horizon;
@@ -44,11 +47,15 @@ class Scene {
     private final Path path = new Path();
     private Shader skyDark, skyLight, groundDark, groundLight, fogDark, fogLight, vigTopD, vigTopL, vigBotD, vigBotL, moonGlow;
     private Shader shadowD, shadowL, beam;
+    private Shader fSkyDark, fSkyLight, fGroundDark, fGroundLight;
+    private float roadScroll;
     private float cacheCx = -1, cacheBottom = -1, cacheW = -1;
     private final Random rnd = new Random(7);
 
     Scene(AssetManager am) {
-        car = load(am, "car.png");
+        carSnow = load(am, "car.png");
+        carForest = load(am, "car_polo.png");
+        car = carSnow;
         wheelF = load(am, "wheel_f.png");
         wheelR = load(am, "wheel_r.png");
         pLine.setStrokeCap(Paint.Cap.ROUND);
@@ -65,6 +72,16 @@ class Scene {
 
     float carAspect() { return car.getHeight() / (float) car.getWidth(); }
 
+    /** SNOW = Porsche in the snow, FOREST = white Polo through a green forest. */
+    void setTheme(int t) {
+        if (t == theme) return;
+        theme = t;
+        car = t == FOREST ? carForest : carSnow;
+        cacheCx = -1;
+    }
+
+    int theme() { return theme; }
+
     void resize(int w, int h, float scale, float horizonY) {
         W = w; H = h; s = scale; horizon = horizonY;
         hills = makeHills(W, (int) (H * 0.5f));
@@ -74,6 +91,10 @@ class Scene {
         skyLight = new LinearGradient(0, 0, 0, horizon, 0xFFD6E0EA, 0xFFF9FBFD, Shader.TileMode.CLAMP);
         groundDark = new LinearGradient(0, horizon, 0, H, 0xFF3A4A64, 0xFF111A27, Shader.TileMode.CLAMP);
         groundLight = new LinearGradient(0, horizon, 0, H, 0xFFFFFFFF, 0xFFD9E2EA, Shader.TileMode.CLAMP);
+        fSkyDark = new LinearGradient(0, 0, 0, horizon, 0xFF03100D, 0xFF1B4030, Shader.TileMode.CLAMP);
+        fSkyLight = new LinearGradient(0, 0, 0, horizon, 0xFF86BFE6, 0xFFEAF6EC, Shader.TileMode.CLAMP);
+        fGroundDark = new LinearGradient(0, horizon, 0, H, 0xFF244A33, 0xFF0A1710, Shader.TileMode.CLAMP);
+        fGroundLight = new LinearGradient(0, horizon, 0, H, 0xFF86C06E, 0xFF4C8C48, Shader.TileMode.CLAMP);
         fogDark = new LinearGradient(0, horizon - 70 * s, 0, horizon + 40 * s,
                 new int[]{0x00AFC4E4, 0x40AFC4E4, 0x00AFC4E4}, new float[]{0, 0.55f, 1}, Shader.TileMode.CLAMP);
         fogLight = new LinearGradient(0, horizon - 70 * s, 0, horizon + 40 * s,
@@ -167,6 +188,7 @@ class Scene {
         offMid += dt * 150f * speed;
         offNear += dt * 380f * speed;
         float gs = GROUND_SPEED * speed;
+        roadScroll += gs * dt;
         wheelAngle += dt * (gs / (WHEEL_F_R)) * (180f / (float) Math.PI) * 0.9f;
         for (int i = 0; i < NP; i++) {
             px[i] += pvx[i] * dt * speed;
@@ -196,9 +218,10 @@ class Scene {
 
     /** carCx/carBottom/carW in pixels. */
     void draw(Canvas c, boolean dark, float carCx, float carBottom, float carW, boolean showCar) {
+        boolean forest = theme == FOREST;
         float carH = carW * carAspect();
         // sky
-        pFill.setShader(dark ? skyDark : skyLight);
+        pFill.setShader(forest ? (dark ? fSkyDark : fSkyLight) : (dark ? skyDark : skyLight));
         c.drawRect(0, 0, W, horizon + 2, pFill);
         pFill.setShader(null);
         if (dark) {  // faint moon glow
@@ -207,19 +230,27 @@ class Scene {
             pFill.setShader(null);
         }
         // far hills, mid pines
-        tile(c, hills, offHills, horizon + 8 * s, dark ? 0xFF22344F : 0xFFC3D0DC, 255);
-        tile(c, pinesMid, offMid, horizon + 4 * s, dark ? 0xFF111E32 : 0xFFA5B6C6, 255);
+        tile(c, hills, offHills, horizon + 8 * s,
+                forest ? (dark ? 0xFF14301F : 0xFF9CC79A) : (dark ? 0xFF22344F : 0xFFC3D0DC), 255);
+        tile(c, pinesMid, offMid, horizon + 4 * s,
+                forest ? (dark ? 0xFF0C2216 : 0xFF5E9A66) : (dark ? 0xFF111E32 : 0xFFA5B6C6), 255);
         // fog band
         pFill.setShader(dark ? fogDark : fogLight);
         c.drawRect(0, horizon - 70 * s, W, horizon + 40 * s, pFill);
         pFill.setShader(null);
         // ground
-        pFill.setShader(dark ? groundDark : groundLight);
+        pFill.setShader(forest ? (dark ? fGroundDark : fGroundLight) : (dark ? groundDark : groundLight));
         c.drawRect(0, horizon, W, H, pFill);
         pFill.setShader(null);
-        // near pines (standing on the snow)
-        tile(c, pinesNear, offNear, horizon + (H - horizon) * 0.10f, dark ? 0xFF0A121E : 0xFF8497AB, dark ? 235 : 200);
-        // speed streaks on the snow
+        // near pines (standing on the ground)
+        tile(c, pinesNear, offNear, horizon + (H - horizon) * 0.10f,
+                forest ? (dark ? 0xFF061509 : 0xFF2F6B3F) : (dark ? 0xFF0A121E : 0xFF8497AB), dark ? 235 : 200);
+        if (forest) drawRoad(c, dark, showCar ? carBottom - carH * 0.20f : horizon + (H - horizon) * 0.45f);
+        else drawStreaks(c, dark);
+        if (showCar) drawCar(c, dark, carCx, carBottom, carW, carH);
+    }
+
+    private void drawStreaks(Canvas c, boolean dark) {
         for (int i = 0; i < NS; i++) {
             float depth = 0.25f + 0.75f * sd[i];
             float y = horizon + 12 * s + (H - horizon - 12 * s) * (float) Math.pow(sd[i], 1.35);
@@ -228,12 +259,29 @@ class Scene {
             pLine.setColor(dark ? Color.argb((int) (30 + 70 * depth), 200, 220, 255) : Color.argb((int) (40 + 80 * depth), 150, 170, 195));
             c.drawLine(sx[i] - len, y, sx[i], y, pLine);
         }
-        if (showCar) {
+    }
+
+    /** Asphalt band with a scrolling dashed centre line (forest theme). */
+    private void drawRoad(Canvas c, boolean dark, float top) {
+        pFill.setColor(dark ? 0xFF161A1E : 0xFF4A4F56);
+        c.drawRect(0, top, W, H, pFill);
+        pFill.setColor(dark ? 0x40FFFFFF : 0x55FFFFFF);
+        c.drawRect(0, top, W, top + 3 * s, pFill);
+        float y = top + (H - top) * 0.62f, dash = 78 * s, gap = 64 * s, per = dash + gap;
+        pFill.setColor(dark ? 0xAAC9D3A8 : 0xDDFFFFFF);
+        float x = (roadScroll % per) - per;
+        for (; x < W; x += per) c.drawRoundRect(x, y - 3 * s, x + dash, y + 3 * s, 3 * s, 3 * s, pFill);
+    }
+
+    private void drawCar(Canvas c, boolean dark, float carCx, float carBottom, float carW, float carH) {
+        boolean forest = theme == FOREST;
+        // headlight position as fractions of the car image (the car faces left in both themes)
+        float hx = forest ? 0.30f : 0.49f, hy = forest ? 0.42f : 0.30f;
         if (carCx != cacheCx || carBottom != cacheBottom || carW != cacheW) {
             cacheCx = carCx; cacheBottom = carBottom; cacheW = carW;
             shadowD = new RadialGradient(carCx, carBottom, carW * 0.52f, 0xAA000000, 0x00000000, Shader.TileMode.CLAMP);
             shadowL = new RadialGradient(carCx, carBottom, carW * 0.52f, 0x66203040, 0x00000000, Shader.TileMode.CLAMP);
-            float lx = carCx - carW * 0.49f, ly = carBottom - carH * 0.30f;
+            float lx = carCx - carW * hx, ly = carBottom - carH * hy;
             beam = new LinearGradient(lx, ly, lx - carW * 0.75f, ly, 0x66FFF1C8, 0x00FFF1C8, Shader.TileMode.CLAMP);
         }
         // contact shadow
@@ -243,9 +291,9 @@ class Scene {
         c.drawCircle(carCx, carBottom, carW * 0.52f, pFill);
         c.restore();
         pFill.setShader(null);
-        // headlight beam (car faces left)
+        // headlight beam
         if (dark) {
-            float lx = carCx - carW * 0.49f, ly = carBottom - carH * 0.30f;
+            float lx = carCx - carW * hx, ly = carBottom - carH * hy;
             path.reset();
             path.moveTo(lx, ly - 5 * s);
             path.lineTo(lx - carW * 0.75f, ly - 70 * s);
@@ -256,7 +304,7 @@ class Scene {
             c.drawPath(path, pFill);
             pFill.setShader(null);
         }
-        // the car: tiny bob + pitch, spinning wheels
+        // the car: tiny bob + pitch (snow theme also spins the wheels)
         float bob = (float) Math.sin(time * 9.0) * 0.9f * s * speed + (float) Math.sin(time * 2.3) * 0.8f * s;
         float f = carW / car.getWidth();
         c.save();
@@ -265,10 +313,11 @@ class Scene {
         c.translate(-carW / 2f, -carH);
         rect.set(0, 0, carW, carH);
         c.drawBitmap(car, null, rect, pCar);
-        spinWheel(c, wheelF, WHEEL_F_X * f, WHEEL_F_Y * f, WHEEL_F_R * f);
-        spinWheel(c, wheelR, WHEEL_R_X * f, WHEEL_R_Y * f, WHEEL_R_R * f);
-        c.restore();
+        if (!forest) {
+            spinWheel(c, wheelF, WHEEL_F_X * f, WHEEL_F_Y * f, WHEEL_F_R * f);
+            spinWheel(c, wheelR, WHEEL_R_X * f, WHEEL_R_Y * f, WHEEL_R_R * f);
         }
+        c.restore();
     }
 
     private void spinWheel(Canvas c, Bitmap wheel, float cx, float cy, float r) {
@@ -288,11 +337,12 @@ class Scene {
 
     /** Foreground snow + vignette, drawn over the car. */
     void drawForeground(Canvas c, boolean dark) {
-        pLine.setColor(dark ? 0xCCFFFFFF : 0xFFFFFFFF);
+        boolean forest = theme == FOREST;
         for (int i = 0; i < NP; i++) {
+            if (forest && (i & 1) == 1) continue;       // fewer, slower, greener particles: drifting leaves
             float len = pvx[i] * 0.022f * speed;
-            pLine.setStrokeWidth(psz[i]);
-            pLine.setAlpha(dark ? 215 : 235);
+            if (forest) { pLine.setColor(dark ? 0xFF8DC36B : (i % 3 == 0 ? 0xFFD9B84A : 0xFF5F9E4B)); pLine.setStrokeWidth(psz[i] * 0.8f); pLine.setAlpha(dark ? 170 : 200); }
+            else { pLine.setColor(dark ? 0xCCFFFFFF : 0xFFFFFFFF); pLine.setStrokeWidth(psz[i]); pLine.setAlpha(dark ? 215 : 235); }
             c.drawLine(px[i] - len, py[i] - pvy[i] * 0.02f, px[i], py[i], pLine);
         }
         pFill.setShader(dark ? vigTopD : vigTopL);
