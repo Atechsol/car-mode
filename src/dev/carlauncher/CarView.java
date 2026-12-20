@@ -365,6 +365,7 @@ public class CarView extends View {
         drawAll(c);
         perfN++; perfMs += (System.nanoTime() - t0) / 1e6f;
         if (System.nanoTime() - perfT > 2_000_000_000L) {
+            if ((getContext().getApplicationInfo().flags & android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) != 0)
             android.util.Log.d("CarPerf", String.format("fps=%.1f record=%.1fms frost=%.1fms", perfN / ((System.nanoTime() - perfT) / 1e9f), perfMs / perfN, frostMs / Math.max(1, perfN)));
             perfT = System.nanoTime(); perfN = 0; perfMs = 0; frostMs = 0;
         }
