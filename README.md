@@ -25,6 +25,10 @@ small weather lookup from [Open-Meteo](https://open-meteo.com) using your rounde
 - **Split view**: tap the Maps card and Car Mode and Google Maps open side by side. In split view the left column
   becomes a CarPlay-style panel with shortcuts (Food, Coffee, Fuel, Parking) that search in Maps, and a
   now-playing card. Its background is the song's cover colours or a still image.
+- **Starts and stops by itself** (needs the Accessibility option below): Car Mode opens when the phone is plugged in
+  and held on its side, and when you unplug it and pick it up it pauses the music and closes Car Mode and Maps.
+  The second part only runs after a Car Mode session and only once the phone is off its side, so a loose cable
+  while driving does nothing. Each part has its own switch in settings.
 - **Low power**: 30 fps when idle, full speed only while you touch it, 15 fps on low battery.
 
 ## Install
@@ -48,17 +52,19 @@ First run, on the phone:
 
 1. **Now playing**: Settings → Notifications → Device & app notifications (or the shortcut in Car Mode's
    settings) → allow **Car Mode**. This is how it reads the song and controls playback.
-2. **One-tap split view** (optional): Settings → Accessibility → Installed apps → **Car Mode split view** → On.
-   It only presses the system split-screen button. It does not read your screen.
+2. **One-tap split view and auto start/stop** (optional): Settings → Accessibility → Installed apps →
+   **Car Mode split view** → On. It presses the system split-screen button and watches for the charger and the
+   tilt sensor (the sensor only runs while charging). It does not read your screen.
+   Closing Maps and music uses the normal `KILL_BACKGROUND_PROCESSES` permission, which needs no prompt.
 3. Allow location (coarse) for the weather.
 
-To start it automatically when the phone is plugged in, use Samsung **Modes and Routines**:
-*If power is connected → open app Car Mode*.
+With the Accessibility option on, Car Mode starts by itself when the phone is plugged in and on its side. Without it,
+use Samsung **Modes and Routines**: *If power is connected → open app Car Mode*.
 
 ## Settings
 
 Tap the settings tile (or the picture button) in Car Mode to choose the background, the split-view background,
-pick a photo, and jump to the system pages Car Mode relies on.
+pick a photo, switch the two automations on or off, and jump to the system pages Car Mode relies on.
 
 ## Project layout
 
