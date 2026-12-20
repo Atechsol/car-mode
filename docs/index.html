@@ -4,6 +4,19 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Car Mode: a free, ad-free car launcher for any old Android phone</title>
+<link rel="icon" href="img/favicon.ico" sizes="48x48">
+<link rel="icon" type="image/png" sizes="32x32" href="img/favicon-32.png">
+<link rel="icon" type="image/svg+xml" href="img/logo-night.svg">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+<meta name="theme-color" content="#181412">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Car Mode: a free, ad-free car launcher for any old Android phone">
+<meta property="og:description" content="Turn an old Android phone into a CarPlay-style dash display with Maps and YouTube Music. Free, open source, no ads, no tracking.">
+<meta property="og:image" content="https://atechsol.github.io/car-mode/img/og.png">
+<meta property="og:url" content="https://atechsol.github.io/car-mode/">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://atechsol.github.io/car-mode/img/og.png">
 <meta name="description" content="Turn an old Android phone into a CarPlay-style dash display with Maps and YouTube Music. Free, open source, no ads, no tracking.">
 <style>
 /* Palette: neutral soft-grey surfaces, one warm dusk accent, black pill CTAs, green only for "ok" states */
@@ -51,8 +64,8 @@ a{color:inherit}
 @keyframes bob{50%{transform:translateX(-50%) translateY(-3px)}}
 .hnav{position:absolute;top:0;left:0;right:0;display:flex;align-items:center;justify-content:space-between;padding:24px clamp(18px,4vw,56px);color:#fff;z-index:3}
 .logo{display:flex;align-items:center;gap:10px;font-weight:700;text-decoration:none;font-size:15px}
-.logo i{width:28px;height:28px;border-radius:50%;background:rgba(255,255,255,.92);display:grid;place-items:center}
-.logo i:after{content:"";width:12px;height:12px;border-radius:50%;background:var(--accent2)}
+.logo img{width:clamp(30px,4.2vw,36px);height:auto;aspect-ratio:1;display:block;border-radius:22%;box-shadow:0 4px 14px rgba(0,0,0,.28)}
+.logo .ld{display:none}[data-theme=dark] .logo .ll{display:none}[data-theme=dark] .logo .ld{display:block}
 .links{display:flex;align-items:center;gap:26px;font-size:14px}
 .links a{text-decoration:none;opacity:.88;padding:6px 2px;border-bottom:2px solid transparent;transition:opacity .2s,border-color .2s}.links a:hover,.links a:focus-visible{opacity:1;border-bottom-color:#fff}
 .toggle:hover{background:rgba(255,255,255,.34)}
@@ -170,7 +183,7 @@ footer{padding:30px 0 56px}
     <div class="road"></div>
     <div class="car" id="car"><img class="body" src="img/car-e30.png" alt="A white BMW E30 driving along a road at dusk"><img class="wheel" style="left:16.82%" src="img/wheel-f.png" alt=""><img class="wheel" style="left:77.13%" src="img/wheel-r.png" alt=""></div>
     <div class="hnav">
-      <a class="logo" href="#top"><i></i>Car Mode</a>
+      <a class="logo" href="#top" aria-label="Car Mode, back to top"><img class="ll" src="img/logo-day-64.png" srcset="img/logo-day-64.png 1x,img/logo-day-128.png 2x" width="36" height="36" alt=""><img class="ld" src="img/logo-night-64.png" srcset="img/logo-night-64.png 1x,img/logo-night-128.png 2x" width="36" height="36" alt="">Car Mode</a>
       <div class="links"><a href="#top">Home</a><a href="#what">Features</a><a href="#looks">Looks</a><a href="#install">Install</a><a href="#faq">FAQ</a>
         <button class="toggle" id="toggle" aria-label="Switch light and dark theme"><b id="tk">&#9728;&#65039;</b></button></div>
     </div>
