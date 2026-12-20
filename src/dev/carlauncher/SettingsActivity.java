@@ -111,6 +111,9 @@ public class SettingsActivity extends Activity {
         field("Work", "work", "Address for the Work button");
 
         section("Set up");
+        final boolean auto = prefs.getBoolean("autoStart", true);
+        pill("Open Car Mode when plugged in and sideways: " + (auto ? "On" : "Off"),
+                new Runnable() { public void run() { prefs.edit().putBoolean("autoStart", !auto).apply(); build(); } });
         pill("Now playing access (song and turn-by-turn)", new Runnable() { public void run() { open(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS); } });
         pill("One-tap split view (Accessibility)", new Runnable() { public void run() { open(Settings.ACTION_ACCESSIBILITY_SETTINGS); } });
         pill("Phone settings", new Runnable() { public void run() { open(Settings.ACTION_SETTINGS); } });

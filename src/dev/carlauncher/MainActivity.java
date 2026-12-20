@@ -76,9 +76,12 @@ public class MainActivity extends Activity implements CarView.Host {
             requestPermissions(new String[]{Manifest.permission.ACCESS_COARSE_LOCATION}, REQ_LOCATION);
     }
 
+    static boolean resumed;   // true while Car Mode is on screen (the auto-start skips launching then)
+
     @Override
     protected void onResume() {
         super.onResume();
+        resumed = true;
         applyBackground();
         hideSystemUi();
         view.requestApplyInsets();
@@ -90,6 +93,7 @@ public class MainActivity extends Activity implements CarView.Host {
     @Override
     protected void onPause() {
         super.onPause();
+        resumed = false;
         view.stop();
         handler.removeCallbacks(poll);
     }

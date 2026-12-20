@@ -1,4 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="a11y_desc">Lets Car Mode put Maps and its dashboard side by side in split-screen when you tap the Maps card. It only notices which app opened and presses the system split-screen button. It does not read anything on your screen.</string>
+    <string name="a11y_desc">Lets Car Mode put Maps and its dashboard side by side in split-screen when you tap the Maps card. It only notices which app opened and presses the system split-screen button. It also opens Car Mode when the phone is charging and held on its side (you can turn that off in Car Mode settings). It does not read anything on your screen.</string>
 </resources>
