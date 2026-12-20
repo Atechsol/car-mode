@@ -1,3 +1,10 @@
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/img/logo-night-128.png">
+    <img src="docs/img/logo-day-128.png" alt="Car Mode logo" width="96" height="96">
+  </picture>
+</p>
+
 # Car Mode
 
 A free, ad-free, offline-first **car launcher for an old Android phone**. Plug the phone in, and it becomes a
