@@ -158,8 +158,9 @@ public class SettingsActivity extends Activity {
             BitmapFactory.Options o = new BitmapFactory.Options();
             o.inJustDecodeBounds = true;
             try (InputStream in = getContentResolver().openInputStream(u)) { BitmapFactory.decodeStream(in, null, o); }
+            if (o.outWidth <= 0 || o.outHeight <= 0) throw new Exception("not an image");
             int ss = 1;
-            while (o.outWidth / ss > 2800) ss *= 2;
+            while (o.outWidth / ss > 2800 || o.outHeight / ss > 2800) ss *= 2;   // tall photos too, not just wide ones
             o.inJustDecodeBounds = false;
             o.inSampleSize = ss;
             Bitmap b;
@@ -182,7 +183,7 @@ public class SettingsActivity extends Activity {
             if (b.getHeight() > b.getWidth())
                 Toast.makeText(this, "That photo is portrait, so it will be cropped. Landscape looks best.", Toast.LENGTH_LONG).show();
             build();
-        } catch (Exception e) {
+        } catch (Exception | OutOfMemoryError e) {
             Toast.makeText(this, "Couldn't load that image", Toast.LENGTH_SHORT).show();
         }
     }
