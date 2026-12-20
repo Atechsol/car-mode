@@ -1,12 +1,17 @@
 package dev.carlauncher;
 
 import android.accessibilityservice.AccessibilityService;
+import android.app.ActivityManager;
 import android.app.KeyguardManager;
 import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
+import android.content.SharedPreferences;
+import android.media.AudioManager;
 import android.os.BatteryManager;
+import android.os.SystemClock;
+import android.view.KeyEvent;
 import android.os.Handler;
 import android.os.Looper;
 import android.os.PowerManager;
@@ -62,8 +67,8 @@ public class SplitService extends AccessibilityService {
     private final BroadcastReceiver watcher = new BroadcastReceiver() {
         @Override public void onReceive(Context c, Intent i) {
             String a = i.getAction();
-            if (Intent.ACTION_POWER_CONNECTED.equals(a)) { plugged = true; syncTilt(); evaluate(); }
-            else if (Intent.ACTION_POWER_DISCONNECTED.equals(a)) { plugged = false; syncTilt(); evaluate(); }
+            if (Intent.ACTION_POWER_CONNECTED.equals(a)) { plugged = true; stopLeaving(); syncTilt(); evaluate(); }
+            else if (Intent.ACTION_POWER_DISCONNECTED.equals(a)) { plugged = false; startLeaving(); syncTilt(); evaluate(); }
             else if (pending && lastCond && ready()) { pending = false; launch(); }   // screen on / unlocked
         }
     };
@@ -101,9 +106,62 @@ public class SplitService extends AccessibilityService {
     /** The accelerometer is only on while a charger is connected. */
     private void syncTilt() {
         if (tilt == null) return;
-        if (plugged && tilt.canDetectOrientation()) tilt.enable();
+        if ((plugged || leaving) && tilt.canDetectOrientation()) tilt.enable();
         else { tilt.disable(); sideways = false; }
     }
+
+    // ---- leaving the car: unplugged AND picked up off its side -> close Car Mode, Maps and music ----
+
+    private boolean leaving;
+    private int upright;
+    private long leaveDeadline;
+
+    private final Runnable leaveCheck = new Runnable() {
+        @Override public void run() {
+            if (!leaving || plugged) return;
+            upright = sideways ? 0 : upright + 1;
+            if (upright >= 2) { leaving = false; leaveCar(); return; }          // ~4 s of being off its side
+            if (SystemClock.elapsedRealtime() > leaveDeadline) { leaving = false; syncTilt(); return; }  // left mounted on battery: stay
+            h.postDelayed(this, 2000);
+        }
+    };
+
+    private void startLeaving() {
+        SharedPreferences p = getSharedPreferences("carmode", MODE_PRIVATE);
+        // only after a Car Mode session, so unplugging at home never touches your music or Maps
+        if (!p.getBoolean("autoLeave", true) || MainActivity.live == null) return;
+        leaving = true;
+        upright = 0;
+        leaveDeadline = SystemClock.elapsedRealtime() + 120000;
+        h.removeCallbacks(leaveCheck);
+        h.postDelayed(leaveCheck, 4000);
+    }
+
+    private void stopLeaving() {
+        leaving = false;
+        h.removeCallbacks(leaveCheck);
+    }
+
+    private void leaveCar() {
+        Log.d(TAG, "left the car: closing Car Mode, Maps and music");
+        AudioManager am = (AudioManager) getSystemService(Context.AUDIO_SERVICE);
+        am.dispatchMediaKeyEvent(new KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_MEDIA_PAUSE));
+        am.dispatchMediaKeyEvent(new KeyEvent(KeyEvent.ACTION_UP, KeyEvent.KEYCODE_MEDIA_PAUSE));
+        performGlobalAction(GLOBAL_ACTION_HOME);                                 // leaves split view, apps go to the background
+        final MainActivity m = MainActivity.live;
+        if (m != null) m.runOnUiThread(new Runnable() { @Override public void run() { m.finishAndRemoveTask(); } });
+        h.postDelayed(killApps, 2000);
+        h.postDelayed(killApps, 8000);                                           // the player lets go of its notification a moment after pausing
+        syncTilt();
+    }
+
+    private final Runnable killApps = new Runnable() {
+        @Override public void run() {
+            ActivityManager a = (ActivityManager) getSystemService(Context.ACTIVITY_SERVICE);
+            a.killBackgroundProcesses("com.google.android.apps.maps");
+            a.killBackgroundProcesses("com.google.android.apps.youtube.music");
+        }
+    };
 
     private void evaluate() {
         boolean on = getSharedPreferences("carmode", MODE_PRIVATE).getBoolean("autoStart", true);

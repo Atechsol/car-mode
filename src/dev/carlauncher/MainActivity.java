@@ -55,6 +55,7 @@ public class MainActivity extends Activity implements CarView.Host {
     @Override
     protected void onCreate(Bundle b) {
         super.onCreate(b);
+        live = this;
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         getWindow().getAttributes().layoutInDisplayCutoutMode =
                 WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;
@@ -76,6 +77,7 @@ public class MainActivity extends Activity implements CarView.Host {
             requestPermissions(new String[]{Manifest.permission.ACCESS_COARSE_LOCATION}, REQ_LOCATION);
     }
 
+    static MainActivity live;   // the live Car Mode screen, if any (the unplug shutdown only runs after a session)
     static boolean resumed;   // true while Car Mode is on screen (the auto-start skips launching then)
 
     @Override
@@ -88,6 +90,12 @@ public class MainActivity extends Activity implements CarView.Host {
         view.start();
         handler.post(poll);
         maybeFetchWeather();
+    }
+
+    @Override
+    protected void onDestroy() {
+        super.onDestroy();
+        if (live == this) live = null;
     }
 
     @Override

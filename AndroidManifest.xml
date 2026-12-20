@@ -6,6 +6,8 @@
 
     <!-- Weather only: coarse location + one small request to api.open-meteo.com -->
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- lets Car Mode close Maps and YT Music in the background when you leave the car -->
+    <uses-permission android:name="android.permission.KILL_BACKGROUND_PROCESSES" />
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
 
     <queries>
